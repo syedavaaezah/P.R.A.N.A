@@ -1,7 +1,7 @@
 """Synchronous SQLAlchemy 2.0 database engine, session factory, and Base."""
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
@@ -11,7 +11,7 @@ from app.config import get_settings
 
 def utc_now() -> datetime:
     """Return current UTC datetime with timezone info."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def new_uuid() -> str:

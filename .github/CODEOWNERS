@@ -1,0 +1,40 @@
+# PRANA CODEOWNERS
+
+# Member B — Backend foundation, database, security and integration
+/backend/app/models/ @syedavaaezah
+/backend/alembic/ @syedavaaezah
+/backend/app/security.py @syedavaaezah
+/backend/app/deps.py @syedavaaezah
+/backend/app/db.py @syedavaaezah
+/backend/app/main.py @syedavaaezah
+/backend/app/routers/auth.py @syedavaaezah
+/backend/app/routers/emergency.py @syedavaaezah
+/backend/app/routers/public.py @syedavaaezah
+/backend/app/routers/guidance.py @syedavaaezah
+/backend/app/routers/sharing.py @syedavaaezah
+/backend/app/routers/audit.py @syedavaaezah
+/backend/app/schemas/common.py @syedavaaezah
+/backend/app/schemas/emergency.py @syedavaaezah
+/backend/app/schemas/sharing.py @syedavaaezah
+/backend/app/schemas/audit.py @syedavaaezah
+/docs/ @syedavaaezah
+/spec/ @syedavaaezah
+
+# Member A — OCR and documents
+/backend/app/routers/documents.py @Dedeepya25
+/backend/app/ocr/ @Dedeepya25
+/backend/app/schemas/documents.py @Dedeepya25
+
+# Member C — Records, labs and insights
+/backend/app/routers/records.py @chahatraghuci25-hue
+/backend/app/routers/labs.py @chahatraghuci25-hue
+/backend/app/routers/home.py @chahatraghuci25-hue
+/backend/app/schemas/records_labs.py @chahatraghuci25-hue
+/backend/app/schemas/home.py @chahatraghuci25-hue
+
+# Member D — Reminders, push and settings
+/backend/app/routers/reminders.py @shrutivtapase
+/backend/app/routers/push.py @shrutivtapase
+/backend/app/routers/settings.py @shrutivtapase
+/backend/app/schemas/reminders.py @shrutivtapase
+/backend/app/schemas/settings_push.py @shrutivtapase

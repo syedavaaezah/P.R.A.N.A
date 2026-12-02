@@ -1,5 +1,6 @@
 """Security primitives: Argon2id, password policy, HS256 JWT, opaque tokens, rate limiting, and log redaction."""
 
+import base64
 import hashlib
 import logging
 import re
@@ -16,6 +17,7 @@ from typing import Any
 import jwt
 from argon2 import PasswordHasher, Type
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
+from cryptography.fernet import Fernet, InvalidToken
 from fastapi import HTTPException, Request, status
 
 from app.config import get_settings
@@ -110,6 +112,31 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
+def _get_fernet() -> Fernet:
+    """Return a Fernet instance from FILE_ENCRYPTION_KEY (with dev-only fallback)."""
+    settings = get_settings()
+    key = settings.FILE_ENCRYPTION_KEY.strip()
+    if not key:
+        if settings.ENVIRONMENT.lower() == "production":
+            raise RuntimeError("FILE_ENCRYPTION_KEY must be set in production")
+        digest = hashlib.sha256(settings.JWT_SECRET.encode("utf-8")).digest()
+        key = base64.urlsafe_b64encode(digest).decode("ascii")
+    return Fernet(key.encode("utf-8"))
+
+
+def encrypt_token(raw_token: str) -> str:
+    """Fernet-encrypt a raw token for owner-only re-download."""
+    return _get_fernet().encrypt(raw_token.encode("utf-8")).decode("ascii")
+
+
+def decrypt_token(token_encrypted: str) -> str:
+    """Decrypt a Fernet-encrypted token."""
+    try:
+        return _get_fernet().decrypt(token_encrypted.encode("utf-8")).decode("utf-8")
+    except InvalidToken as exc:
+        raise ValueError("Unable to decrypt stored token") from exc
+
+
 class SlidingWindowRateLimiter:
     """In-memory sliding-window rate limiter for single-worker uvicorn."""
 
@@ -165,6 +192,92 @@ class SlidingWindowRateLimiter:
 
 
 rate_limiter = SlidingWindowRateLimiter()
+
+
+class PublicFailureBlocker:
+    """Blocks an IP for 5 minutes after 20 public-endpoint 404 failures in 1 minute."""
+
+    def __init__(
+        self,
+        max_failures: int = 20,
+        window_seconds: int = 60,
+        block_seconds: int = 300,
+        cleanup_interval_seconds: float = 60.0,
+    ) -> None:
+        self._lock = threading.Lock()
+        self._failures: dict[str, deque[float]] = {}
+        self._blocked_until: dict[str, float] = {}
+        self._max_failures = max_failures
+        self._window_seconds = window_seconds
+        self._block_seconds = block_seconds
+        self._cleanup_interval = cleanup_interval_seconds
+        self._last_cleanup = time.monotonic()
+
+    def _prune_stale(self, now: float) -> None:
+        """Remove expired block entries and empty failure buckets (caller holds lock)."""
+        for blocked_ip in list(self._blocked_until.keys()):
+            if self._blocked_until[blocked_ip] <= now:
+                del self._blocked_until[blocked_ip]
+
+        cutoff = now - self._window_seconds
+        for tracked_ip in list(self._failures.keys()):
+            bucket = self._failures[tracked_ip]
+            while bucket and bucket[0] <= cutoff:
+                bucket.popleft()
+            if not bucket:
+                del self._failures[tracked_ip]
+
+        self._last_cleanup = now
+
+    def _maybe_prune(self, now: float) -> None:
+        """Trigger periodic or size-bounded stale-entry cleanup (caller holds lock)."""
+        if (
+            now - self._last_cleanup >= self._cleanup_interval
+            or len(self._failures) >= 1024
+            or len(self._blocked_until) >= 1024
+        ):
+            self._prune_stale(now)
+
+    def check_blocked(self, ip: str) -> None:
+        """Raise HTTP 429 if ip is currently in a 5-minute failure block."""
+        now = time.monotonic()
+        with self._lock:
+            self._maybe_prune(now)
+            until = self._blocked_until.get(ip)
+            if until is not None:
+                if now < until:
+                    raise HTTPException(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        detail="Too many requests",
+                    )
+                del self._blocked_until[ip]
+
+    def record_failure(self, ip: str) -> None:
+        """Record a failed public lookup and block ip for 5 minutes after 20 failures/min."""
+        now = time.monotonic()
+        cutoff = now - self._window_seconds
+        with self._lock:
+            self._maybe_prune(now)
+            bucket = self._failures.get(ip)
+            if bucket is None:
+                bucket = deque()
+                self._failures[ip] = bucket
+            while bucket and bucket[0] <= cutoff:
+                bucket.popleft()
+            bucket.append(now)
+            if len(bucket) >= self._max_failures:
+                self._blocked_until[ip] = now + self._block_seconds
+                self._failures.pop(ip, None)
+
+    def reset(self) -> None:
+        """Clear all failure-block state (used in tests)."""
+        with self._lock:
+            self._failures.clear()
+            self._blocked_until.clear()
+            self._last_cleanup = time.monotonic()
+
+
+public_failure_blocker = PublicFailureBlocker()
 
 
 def get_client_ip(request: Request) -> str:

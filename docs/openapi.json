@@ -1742,7 +1742,7 @@
           "guidance"
         ],
         "summary": "List Guidance Conditions",
-        "description": "Return available first-aid guidance conditions (stub).",
+        "description": "Return available first-aid guidance conditions.",
         "operationId": "list_guidance_conditions_api_guidance_conditions_get",
         "responses": {
           "200": {
@@ -1773,7 +1773,7 @@
           "emergency"
         ],
         "summary": "Get Emergency Profile",
-        "description": "Return owner's emergency profile (stub).",
+        "description": "Return owner's emergency profile.",
         "operationId": "get_emergency_profile_api_emergency_profile_get",
         "responses": {
           "200": {
@@ -1798,7 +1798,7 @@
           "emergency"
         ],
         "summary": "Put Emergency Profile",
-        "description": "Upsert owner's emergency profile (stub).",
+        "description": "Upsert owner's emergency profile.",
         "operationId": "put_emergency_profile_api_emergency_profile_put",
         "requestBody": {
           "content": {
@@ -1845,7 +1845,7 @@
           "emergency"
         ],
         "summary": "Get Emergency Preview",
-        "description": "Preview exact public emergency payload (stub).",
+        "description": "Preview exact public emergency payload using the same serializer.",
         "operationId": "get_emergency_preview_api_emergency_preview_get",
         "responses": {
           "200": {
@@ -1872,7 +1872,7 @@
           "emergency"
         ],
         "summary": "List Emergency Contacts",
-        "description": "List owner's emergency contacts (stub).",
+        "description": "List owner's emergency contacts.",
         "operationId": "list_emergency_contacts_api_emergency_contacts_get",
         "responses": {
           "200": {
@@ -1901,7 +1901,7 @@
           "emergency"
         ],
         "summary": "Create Emergency Contact",
-        "description": "Create an emergency contact (stub).",
+        "description": "Create an emergency contact (max 2).",
         "operationId": "create_emergency_contact_api_emergency_contacts_post",
         "requestBody": {
           "content": {
@@ -1948,7 +1948,7 @@
           "emergency"
         ],
         "summary": "Update Emergency Contact",
-        "description": "Update an emergency contact (stub).",
+        "description": "Update an owned emergency contact.",
         "operationId": "update_emergency_contact_api_emergency_contacts__contact_id__put",
         "security": [
           {
@@ -2004,7 +2004,7 @@
           "emergency"
         ],
         "summary": "Delete Emergency Contact",
-        "description": "Delete an emergency contact (stub).",
+        "description": "Delete an owned emergency contact.",
         "operationId": "delete_emergency_contact_api_emergency_contacts__contact_id__delete",
         "security": [
           {
@@ -2045,7 +2045,7 @@
           "emergency"
         ],
         "summary": "Get Emergency Qr",
-        "description": "Return active QR metadata and PNG base64 (stub).",
+        "description": "Return active QR metadata and PNG base64; audit qr_downloaded if download=1.",
         "operationId": "get_emergency_qr_api_emergency_qr_get",
         "security": [
           {
@@ -2098,7 +2098,7 @@
           "emergency"
         ],
         "summary": "Create Emergency Qr",
-        "description": "Create an emergency QR token if none exists (stub).",
+        "description": "Create an emergency QR token if none exists.",
         "operationId": "create_emergency_qr_api_emergency_qr_post",
         "security": [
           {
@@ -2125,7 +2125,7 @@
           "emergency"
         ],
         "summary": "Rotate Emergency Qr",
-        "description": "Rotate the active emergency QR token (stub).",
+        "description": "Rotate the active emergency QR token.",
         "operationId": "rotate_emergency_qr_api_emergency_qr_rotate_post",
         "responses": {
           "200": {
@@ -2152,7 +2152,7 @@
           "emergency"
         ],
         "summary": "Send Test Alert",
-        "description": "Trigger a test alert (stub).",
+        "description": "Trigger a test alert (stub \u2014 Alerts task).",
         "operationId": "send_test_alert_api_emergency_test_alert_post",
         "responses": {
           "200": {
@@ -2179,7 +2179,7 @@
           "emergency"
         ],
         "summary": "List Emergency Suggestions",
-        "description": "List pending emergency profile suggestions (stub).",
+        "description": "List pending emergency profile suggestions (stub \u2014 Suggestions task).",
         "operationId": "list_emergency_suggestions_api_emergency_suggestions_get",
         "responses": {
           "200": {
@@ -2210,7 +2210,7 @@
           "emergency"
         ],
         "summary": "Approve Emergency Suggestion",
-        "description": "Approve an emergency profile suggestion (stub).",
+        "description": "Approve an emergency profile suggestion (stub \u2014 Suggestions task).",
         "operationId": "approve_emergency_suggestion_api_emergency_suggestions__suggestion_id__approve_post",
         "security": [
           {
@@ -2258,7 +2258,7 @@
           "emergency"
         ],
         "summary": "Dismiss Emergency Suggestion",
-        "description": "Dismiss an emergency profile suggestion (stub).",
+        "description": "Dismiss an emergency profile suggestion (stub \u2014 Suggestions task).",
         "operationId": "dismiss_emergency_suggestion_api_emergency_suggestions__suggestion_id__dismiss_post",
         "security": [
           {
@@ -2306,7 +2306,7 @@
           "public"
         ],
         "summary": "Get Public Emergency",
-        "description": "Return fixed public emergency view for a QR token (stub).",
+        "description": "Return fixed public emergency view for an active QR token without login.",
         "operationId": "get_public_emergency_api_public_emergency__token__get",
         "parameters": [
           {
@@ -2349,7 +2349,7 @@
           "public"
         ],
         "summary": "Trigger Public Emergency Scan",
-        "description": "Trigger scan alert email on first emergency page load (stub).",
+        "description": "Trigger scan alert email on first emergency page load (stub \u2014 Alerts task).",
         "operationId": "trigger_public_emergency_scan_api_public_emergency__token__scan_post",
         "parameters": [
           {
@@ -2392,7 +2392,7 @@
           "public"
         ],
         "summary": "Retry Public Emergency Alert",
-        "description": "Retry a failed scan alert (stub).",
+        "description": "Retry a failed scan alert (stub \u2014 Alerts task).",
         "operationId": "retry_public_emergency_alert_api_public_emergency__token__retry_alert_post",
         "parameters": [
           {

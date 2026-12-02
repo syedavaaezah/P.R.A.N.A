@@ -64,6 +64,7 @@ class Settings(BaseSettings):
 
     # Reference data paths
     COMMON_PASSWORDS_PATH: Path = BACKEND_DIR / "data" / "common_passwords.txt"
+    FIRST_AID_GUIDANCE_PATH: Path = BACKEND_DIR / "data" / "first_aid_guidance.json"
 
     @field_validator("JWT_SECRET")
     @classmethod

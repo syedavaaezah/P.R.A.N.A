@@ -7,7 +7,6 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.main import app
-from app.schemas.common import PublicEmergencyResponse
 from app.schemas.documents import DocumentDetailResponse
 from app.schemas.home import HomeSummaryResponse
 from app.schemas.reminders import RemindersTodayResponse
@@ -180,10 +179,9 @@ def test_owner_stubs_require_auth_and_public_stubs_are_accessible(
     ):
         assert client.request(method, path).status_code == 401
 
-    # Public routes work without auth and validate against response models
+    # Public routes work without auth (no 401); real QR lookup returns 404 for unknown token
     pub_em = client.get("/api/public/emergency/stub-token")
-    assert pub_em.status_code == 200
-    PublicEmergencyResponse.model_validate(pub_em.json())
+    assert pub_em.status_code == 404
 
     assert client.post("/api/public/emergency/stub-token/scan").status_code == 200
     assert client.post("/api/public/emergency/stub-token/retry-alert").status_code == 200
@@ -221,12 +219,20 @@ def test_stub_status_codes_media_types_and_labs_routing(
     assert unsub_res.status_code == 204
     assert unsub_res.content == b""
 
+    contact_res = client.post(
+        "/api/emergency/contacts",
+        headers=headers,
+        json={"name": "Temp", "relation": "Mother", "email": "t@example.com", "position": 1},
+    )
+    assert contact_res.status_code == 201
+    contact_id = contact_res.json()["id"]
+
     for del_path in (
         "/api/documents/doc-1/original",
         "/api/documents/doc-1",
         "/api/records/rec-1",
         "/api/reminders/plans/plan-1",
-        "/api/emergency/contacts/c-1",
+        f"/api/emergency/contacts/{contact_id}",
         "/api/shares/share-1",
     ):
         res = client.delete(del_path, headers=headers)

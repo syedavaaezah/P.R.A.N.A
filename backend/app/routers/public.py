@@ -1,60 +1,43 @@
-"""Public emergency router stubs matching spec 04_API.md (unauthenticated)."""
+"""Public emergency router matching spec 04_API.md (unauthenticated, rate-limited)."""
 
-from fastapi import APIRouter
+from typing import Annotated
 
-from app.schemas.common import (
-    EmergencyConditionItem,
-    EmergencyGuidanceItem,
-    EmergencyHeadline,
-    EmergencyMedicationItem,
-    EmergencyNumbers,
-    PublicEmergencyContact,
-    PublicEmergencyResponse,
-)
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy.orm import Session
+
+from app.deps import get_db
+from app.schemas.common import PublicEmergencyResponse
 from app.schemas.emergency import ScanAlertResponse
+from app.security import get_client_ip, public_failure_blocker, rate_limiter
+from app.services import emergency_service
 
 router = APIRouter(tags=["public"])
 
 
 @router.get("/public/emergency/{token}", response_model=PublicEmergencyResponse)
-def get_public_emergency(token: str) -> PublicEmergencyResponse:
-    """Return fixed public emergency view for a QR token (stub)."""
-    return PublicEmergencyResponse(
-        first_name="Neha",
-        surname_initial="K",
-        age=26,
-        blood_group="A+",
-        blood_group_note="Patient-reported. Not for transfusion decisions.",
-        headline=EmergencyHeadline(
-            key="epilepsy",
-            title="EPILEPSY",
-            text="May have a seizure without warning. Tell emergency services.",
-        ),
-        allergies=[],
-        conditions=[EmergencyConditionItem(label="Epilepsy", guidance_key="epilepsy")],
-        medications=[EmergencyMedicationItem(name="Levetiracetam", dose="500 mg")],
-        guidance=[
-            EmergencyGuidanceItem(
-                key="epilepsy",
-                display_name="Epilepsy",
-                look_for="Sudden collapse or rhythmic jerking.",
-                do=["Cushion head", "Turn onto side after jerking stops"],
-                dont=["Put anything in mouth", "Restrain movements"],
-                call_108_if=["Seizure lasts over 5 minutes"],
-                reviewed=True,
-            )
-        ],
-        contacts=[PublicEmergencyContact(name="Suresh", relation="Father", phone="+919000000001")],
-        notes="",
-        emergency_numbers=EmergencyNumbers(general="112", ambulance="108"),
-        updated_at="2026-11-12T10:00:00Z",
-        entered_by="patient",
-    )
+def get_public_emergency(
+    token: str,
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> PublicEmergencyResponse:
+    """Return fixed public emergency view for an active QR token without login."""
+    ip = get_client_ip(request)
+    public_failure_blocker.check_blocked(ip)
+    rate_limiter.check(f"public:{ip}", limit=30, window_seconds=60)
+
+    response = emergency_service.get_public_emergency_by_token(db, token, request)
+    if response is None:
+        public_failure_blocker.record_failure(ip)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found",
+        )
+    return response
 
 
 @router.post("/public/emergency/{token}/scan", response_model=ScanAlertResponse)
 def trigger_public_emergency_scan(token: str) -> ScanAlertResponse:
-    """Trigger scan alert email on first emergency page load (stub)."""
+    """Trigger scan alert email on first emergency page load (stub — Alerts task)."""
     return ScanAlertResponse(
         alert_event_id="alert-stub-1",
         status="sent",
@@ -65,7 +48,7 @@ def trigger_public_emergency_scan(token: str) -> ScanAlertResponse:
 
 @router.post("/public/emergency/{token}/retry-alert", response_model=ScanAlertResponse)
 def retry_public_emergency_alert(token: str) -> ScanAlertResponse:
-    """Retry a failed scan alert (stub)."""
+    """Retry a failed scan alert (stub — Alerts task)."""
     return ScanAlertResponse(
         alert_event_id="alert-stub-2",
         status="sent",

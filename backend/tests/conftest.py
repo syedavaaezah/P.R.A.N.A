@@ -11,7 +11,7 @@ from sqlalchemy.pool import StaticPool
 from app.deps import get_db
 from app.main import app
 from app.models import Base
-from app.security import rate_limiter
+from app.security import public_failure_blocker, rate_limiter
 
 
 @pytest.fixture()
@@ -50,9 +50,11 @@ def api_client(
 
     app.dependency_overrides[get_db] = override_get_db
     rate_limiter.reset()
+    public_failure_blocker.reset()
 
     with TestClient(app) as client:
         yield client, isolated_db
 
     app.dependency_overrides.clear()
     rate_limiter.reset()
+    public_failure_blocker.reset()

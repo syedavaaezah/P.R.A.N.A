@@ -1,20 +1,13 @@
-"""Emergency (owner) router stubs matching spec 04_API.md."""
+"""Emergency (owner) router matching spec 04_API.md."""
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
+from sqlalchemy.orm import Session
 
-from app.deps import get_current_user
+from app.deps import get_current_user, get_db
 from app.models.user import User
-from app.schemas.common import (
-    EmergencyConditionItem,
-    EmergencyGuidanceItem,
-    EmergencyHeadline,
-    EmergencyMedicationItem,
-    EmergencyNumbers,
-    PublicEmergencyContact,
-    PublicEmergencyResponse,
-)
+from app.schemas.common import PublicEmergencyResponse
 from app.schemas.emergency import (
     EmergencyContactIn,
     EmergencyContactOut,
@@ -25,94 +18,47 @@ from app.schemas.emergency import (
     SuggestionActionResponse,
     TestAlertResponse,
 )
+from app.services import emergency_service
 
 router = APIRouter(tags=["emergency"])
-
-
-def _example_public_emergency() -> PublicEmergencyResponse:
-    return PublicEmergencyResponse(
-        first_name="Neha",
-        surname_initial="K",
-        age=26,
-        blood_group="A+",
-        blood_group_note="Patient-reported. Not for transfusion decisions.",
-        headline=EmergencyHeadline(
-            key="epilepsy",
-            title="EPILEPSY",
-            text="May have a seizure without warning. Tell emergency services.",
-        ),
-        allergies=[],
-        conditions=[EmergencyConditionItem(label="Epilepsy", guidance_key="epilepsy")],
-        medications=[EmergencyMedicationItem(name="Levetiracetam", dose="500 mg")],
-        guidance=[
-            EmergencyGuidanceItem(
-                key="epilepsy",
-                display_name="Epilepsy",
-                look_for="Sudden collapse or rhythmic jerking.",
-                do=["Cushion head", "Turn onto side after jerking stops"],
-                dont=["Put anything in mouth", "Restrain movements"],
-                call_108_if=["Seizure lasts over 5 minutes"],
-                reviewed=True,
-            )
-        ],
-        contacts=[PublicEmergencyContact(name="Suresh", relation="Father", phone="+919000000001")],
-        notes="",
-        emergency_numbers=EmergencyNumbers(general="112", ambulance="108"),
-        updated_at="2026-11-12T10:00:00Z",
-        entered_by="patient",
-    )
 
 
 @router.get("/emergency/profile", response_model=EmergencyProfilePayload)
 def get_emergency_profile(
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> EmergencyProfilePayload:
-    """Return owner's emergency profile (stub)."""
-    return EmergencyProfilePayload(
-        blood_group="A+",
-        allergies=[],
-        conditions=[EmergencyConditionItem(label="Epilepsy", guidance_key="epilepsy")],
-        headline_condition_key="epilepsy",
-        critical_medications=[EmergencyMedicationItem(name="Levetiracetam", dose="500 mg")],
-        notes="",
-        notify_on_scan=True,
-        profile_updated_at="2026-11-12T10:00:00Z",
-    )
+    """Return owner's emergency profile."""
+    return emergency_service.get_emergency_profile(db, current_user)
 
 
 @router.put("/emergency/profile", response_model=EmergencyProfilePayload)
 def put_emergency_profile(
     payload: EmergencyProfilePayload,
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> EmergencyProfilePayload:
-    """Upsert owner's emergency profile (stub)."""
-    return payload.model_copy(update={"profile_updated_at": "2026-11-12T10:00:00Z"})
+    """Upsert owner's emergency profile."""
+    return emergency_service.upsert_emergency_profile(db, current_user, payload, request)
 
 
 @router.get("/emergency/preview", response_model=PublicEmergencyResponse)
 def get_emergency_preview(
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> PublicEmergencyResponse:
-    """Preview exact public emergency payload (stub)."""
-    return _example_public_emergency()
+    """Preview exact public emergency payload using the same serializer."""
+    return emergency_service.build_public_emergency_response(db, current_user)
 
 
 @router.get("/emergency/contacts", response_model=list[EmergencyContactOut])
 def list_emergency_contacts(
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> list[EmergencyContactOut]:
-    """List owner's emergency contacts (stub)."""
-    return [
-        EmergencyContactOut(
-            id="contact-stub-1",
-            name="Suresh",
-            relation="Father",
-            email="suresh@example.com",
-            phone="+919000000001",
-            telegram_chat_id=None,
-            position=1,
-        )
-    ]
+    """List owner's emergency contacts."""
+    return emergency_service.list_emergency_contacts(db, current_user)
 
 
 @router.post(
@@ -122,78 +68,76 @@ def list_emergency_contacts(
 )
 def create_emergency_contact(
     payload: EmergencyContactIn,
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> EmergencyContactOut:
-    """Create an emergency contact (stub)."""
-    return EmergencyContactOut(id="contact-stub-1", **payload.model_dump())
+    """Create an emergency contact (max 2)."""
+    return emergency_service.create_emergency_contact(db, current_user, payload, request)
 
 
 @router.put("/emergency/contacts/{contact_id}", response_model=EmergencyContactOut)
 def update_emergency_contact(
     contact_id: str,
     payload: EmergencyContactIn,
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> EmergencyContactOut:
-    """Update an emergency contact (stub)."""
-    return EmergencyContactOut(id=contact_id, **payload.model_dump())
+    """Update an owned emergency contact."""
+    return emergency_service.update_emergency_contact(
+        db, current_user, contact_id, payload, request
+    )
 
 
 @router.delete("/emergency/contacts/{contact_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_emergency_contact(
     contact_id: str,
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> Response:
-    """Delete an emergency contact (stub)."""
+    """Delete an owned emergency contact."""
+    emergency_service.delete_emergency_contact(db, current_user, contact_id, request)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/emergency/qr", response_model=QrStatusResponse)
 def get_emergency_qr(
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
     download: int | None = Query(default=None),
 ) -> QrStatusResponse:
-    """Return active QR metadata and PNG base64 (stub)."""
-    return QrStatusResponse(
-        active=True,
-        created_at="2026-11-12T10:00:00Z",
-        last_scanned_at=None,
-        scan_count=0,
-        url="http://localhost:5173/e/stub-qr-token",
-        qr_png_base64="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-    )
+    """Return active QR metadata and PNG base64; audit qr_downloaded if download=1."""
+    return emergency_service.get_active_qr(db, current_user, download=download, request=request)
 
 
 @router.post("/emergency/qr", response_model=QrStatusResponse)
 def create_emergency_qr(
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> QrStatusResponse:
-    """Create an emergency QR token if none exists (stub)."""
-    return QrStatusResponse(
-        active=True,
-        created_at="2026-11-12T10:00:00Z",
-        last_scanned_at=None,
-        scan_count=0,
-        url="http://localhost:5173/e/stub-qr-token",
-        qr_png_base64="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-    )
+    """Create an emergency QR token if none exists."""
+    return emergency_service.create_qr_if_missing(db, current_user, request)
 
 
 @router.post("/emergency/qr/rotate", response_model=QrRotateResponse)
 def rotate_emergency_qr(
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> QrRotateResponse:
-    """Rotate the active emergency QR token (stub)."""
-    return QrRotateResponse(
-        url="http://localhost:5173/e/stub-rotated-qr-token",
-        qr_png_base64="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-    )
+    """Rotate the active emergency QR token."""
+    return emergency_service.rotate_qr(db, current_user, request)
 
 
 @router.post("/emergency/test-alert", response_model=TestAlertResponse)
 def send_test_alert(
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> TestAlertResponse:
-    """Trigger a test alert (stub)."""
+    """Trigger a test alert (stub — Alerts task)."""
     return TestAlertResponse(
         alert_event_id="alert-stub-1",
         status="sent",
@@ -205,7 +149,7 @@ def send_test_alert(
 def list_emergency_suggestions(
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> list[EmergencySuggestionItem]:
-    """List pending emergency profile suggestions (stub)."""
+    """List pending emergency profile suggestions (stub — Suggestions task)."""
     return [
         EmergencySuggestionItem(
             id="suggestion-stub-1",
@@ -225,7 +169,7 @@ def approve_emergency_suggestion(
     suggestion_id: str,
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> SuggestionActionResponse:
-    """Approve an emergency profile suggestion (stub)."""
+    """Approve an emergency profile suggestion (stub — Suggestions task)."""
     return SuggestionActionResponse(id=suggestion_id, status="approved")
 
 
@@ -237,5 +181,5 @@ def dismiss_emergency_suggestion(
     suggestion_id: str,
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> SuggestionActionResponse:
-    """Dismiss an emergency profile suggestion (stub)."""
+    """Dismiss an emergency profile suggestion (stub — Suggestions task)."""
     return SuggestionActionResponse(id=suggestion_id, status="dismissed")

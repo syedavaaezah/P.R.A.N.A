@@ -1,4 +1,4 @@
-"""Guidance router stubs matching spec 04_API.md."""
+"""Guidance router matching spec 04_API.md."""
 
 from typing import Annotated
 
@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends
 from app.deps import get_current_user
 from app.models.user import User
 from app.schemas.emergency import GuidanceConditionSummary
+from app.services import guidance_service
 
 router = APIRouter(tags=["guidance"])
 
@@ -15,12 +16,5 @@ router = APIRouter(tags=["guidance"])
 def list_guidance_conditions(
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> list[GuidanceConditionSummary]:
-    """Return available first-aid guidance conditions (stub)."""
-    return [
-        GuidanceConditionSummary(
-            key="epilepsy",
-            display_name="Epilepsy",
-            headline="May have a seizure without warning. Tell emergency services.",
-            available=True,
-        )
-    ]
+    """Return available first-aid guidance conditions."""
+    return guidance_service.list_guidance_conditions()

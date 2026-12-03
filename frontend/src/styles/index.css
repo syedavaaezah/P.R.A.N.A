@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: var(--prana-primary);
+  --color-primary-dark: var(--prana-primary-dark);
+  --color-primary-soft: var(--prana-primary-soft);
+  --color-bg: var(--prana-bg);
+  --color-surface: var(--prana-surface);
+  --color-text: var(--prana-text);
+  --color-muted: var(--prana-muted);
+  --color-border: var(--prana-border);
+  --color-success: var(--prana-success);
+  --color-success-soft: var(--prana-success-soft);
+  --color-warning: var(--prana-warning);
+  --color-warning-soft: var(--prana-warning-soft);
+  --color-danger: var(--prana-danger);
+  --color-danger-soft: var(--prana-danger-soft);
+  --color-navy: var(--prana-navy);
+
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root {
+  --prana-primary: #0E7490;
+  --prana-primary-dark: #155E75;
+  --prana-primary-soft: #ECFEFF;
+  --prana-bg: #F8FAFC;
+  --prana-surface: #FFFFFF;
+  --prana-text: #0F172A;
+  --prana-muted: #64748B;
+  --prana-border: #E2E8F0;
+  --prana-success: #16A34A;
+  --prana-success-soft: #F0FDF4;
+  --prana-warning: #D97706;
+  --prana-warning-soft: #FFFBEB;
+  --prana-danger: #B91C1C;
+  --prana-danger-soft: #FEF2F2;
+  --prana-navy: #1E3A5F;
+}
+
+.dark {
+  color-scheme: dark;
+  --prana-primary: #0891B2;
+  --prana-primary-dark: #0E7490;
+  --prana-primary-soft: #0C3547;
+  --prana-bg: #0B1120;
+  --prana-surface: #111827;
+  --prana-text: #F1F5F9;
+  --prana-muted: #94A3B8;
+  --prana-border: #1E293B;
+  --prana-success: #4ADE80;
+  --prana-success-soft: #06351D;
+  --prana-warning: #FBBF24;
+  --prana-warning-soft: #3D2006;
+  --prana-danger: #F87171;
+  --prana-danger-soft: #450A0A;
+  --prana-navy: #334155;
+}
+
+/* Dark-mode surface, border, and readable text overrides */
+.dark .bg-slate-50,
+.dark .bg-slate-50\/70,
+.dark .bg-slate-50\/60 {
+  background-color: #162032 !important;
+}
+.dark .bg-slate-100 {
+  background-color: #1E293B !important;
+}
+.dark .bg-slate-200 {
+  background-color: #334155 !important;
+}
+.dark .bg-slate-200\/75 {
+  background-color: rgba(30, 41, 59, 0.85) !important;
+}
+.dark .text-slate-700,
+.dark .text-slate-600 {
+  color: #E2E8F0 !important;
+}
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: #334155 !important;
+}
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-50\/70:hover,
+.dark .hover\:bg-slate-100:hover {
+  background-color: #1E293B !important;
+}
+.dark .border-cyan-200,
+.dark .border-cyan-100 {
+  border-color: #155E75 !important;
+}
+.dark .border-green-200 {
+  border-color: #166534 !important;
+}
+.dark .border-amber-200,
+.dark .border-amber-300 {
+  border-color: #92400E !important;
+}
+.dark .border-red-200 {
+  border-color: #991B1B !important;
+}
+.dark select option {
+  background-color: #111827;
+  color: #F1F5F9;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .print-card {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+}

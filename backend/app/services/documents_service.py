@@ -12,7 +12,7 @@ from typing import Any
 
 from dateutil import parser as dateutil_parser
 from fastapi import HTTPException, Request, status
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import BACKEND_DIR, get_settings
@@ -186,6 +186,8 @@ def _persist_ocr_drafts(
     result: OcrPipelineResult,
 ) -> None:
     """Persist OCR pipeline output as unconfirmed whitelist-only draft records/labs."""
+    if doc.status == "confirmed":
+        return
     db.execute(delete(LabValue).where(LabValue.document_id == doc.id))
     db.execute(delete(Record).where(Record.document_id == doc.id))
 
@@ -383,7 +385,7 @@ def process_document_background(
     db = session_factory()
     try:
         doc = db.scalar(select(Document).where(Document.id == document_id))
-        if doc is None or not doc.original_retained:
+        if doc is None or not doc.original_retained or doc.status == "confirmed":
             return
         raw_bytes = read_decrypted_document(doc.stored_path)
         result = run_ocr_pipeline(
@@ -394,16 +396,37 @@ def process_document_background(
             handwritten=handwritten,
             account_name=account_name,
         )
+        db.rollback()
+        claimed = db.execute(
+            update(Document)
+            .where(
+                Document.id == document_id,
+                Document.status != "confirmed",
+                Document.original_retained.is_(True),
+            )
+            .values(status=Document.status)
+            .execution_options(synchronize_session=False)
+        )
+        if claimed.rowcount != 1:
+            return
+        db.refresh(doc)
         _persist_ocr_drafts(db, doc, result)
         db.commit()
     except Exception:  # noqa: BLE001 — background worker must transition stuck docs to failed
         db.rollback()
-        doc = db.scalar(select(Document).where(Document.id == document_id))
-        if doc is not None:
-            doc.status = "failed"
-            doc.failure_reason = "We couldn't read this document. Try manual entry."
-            doc.processed_at = datetime.now(UTC)
-            db.commit()
+        db.execute(
+            update(Document)
+            .where(
+                Document.id == document_id,
+                Document.status != "confirmed",
+            )
+            .values(
+                status="failed",
+                failure_reason="We couldn't read this document. Try manual entry.",
+                processed_at=datetime.now(UTC),
+            )
+        )
+        db.commit()
     finally:
         db.close()
 
@@ -932,6 +955,11 @@ def confirm_document(
 ) -> DocumentConfirmResponse:
     """Validate reviewed fields, persist confirmed whitelist records/labs, and return reminder defaults."""
     doc = get_owned_or_404(db, Document, document_id, user)
+    if doc.status == "confirmed":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Document is already confirmed.",
+        )
 
     # Access Rule 17: handwritten docs must enforce checked_all=true and flag-everything check
     if doc.is_handwritten:
@@ -957,9 +985,13 @@ def confirm_document(
         )
 
     rec_date: date | None = None
-    if payload.header.record_date.value.strip():
+    raw_rec_date = payload.header.record_date.value.strip()
+    if raw_rec_date:
         try:
-            rec_date = dateutil_parser.parse(payload.header.record_date.value.strip(), dayfirst=True).date()
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", raw_rec_date):
+                rec_date = date.fromisoformat(raw_rec_date)
+            else:
+                rec_date = dateutil_parser.parse(raw_rec_date, dayfirst=True).date()
         except (ValueError, OverflowError) as exc:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -990,6 +1022,23 @@ def confirm_document(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail="Test name and numeric value are required for every lab row.",
                 )
+
+    claimed = db.execute(
+        update(Document)
+        .where(
+            Document.id == doc.id,
+            Document.user_id == user.id,
+            Document.status != "confirmed",
+        )
+        .values(status="confirmed")
+        .execution_options(synchronize_session=False)
+    )
+    if claimed.rowcount != 1:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Document is already confirmed.",
+        )
+    doc.status = "confirmed"
 
     now = datetime.now(UTC)
     db.execute(delete(LabValue).where(LabValue.document_id == doc.id))
@@ -1181,6 +1230,11 @@ def prepare_retry_document(
 ) -> tuple[Document, bool, DocumentUploadResponse]:
     """Validate consent/quota and reset document to `processing` for OCR retry."""
     doc = get_owned_or_404(db, Document, document_id, user)
+    if doc.status == "confirmed":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Confirmed documents cannot be retried.",
+        )
     if not doc.original_retained:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -1230,6 +1284,11 @@ def switch_document_to_manual(
 ) -> DocumentDetailResponse:
     """Switch document to assisted manual entry and return an unflagged empty skeleton."""
     doc = get_owned_or_404(db, Document, document_id, user)
+    if doc.status == "confirmed":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Confirmed documents cannot be switched to manual entry.",
+        )
     db.execute(delete(LabValue).where(LabValue.document_id == doc.id))
     db.execute(delete(Record).where(Record.document_id == doc.id))
 

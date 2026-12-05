@@ -90,6 +90,41 @@ def test_handwriting_flag_everything_cap_0_79_and_no_auto_accept() -> None:
     assert res.items[0].fields["drug_name"].suggestion == "Metformin"
 
 
+def test_handwriting_parses_mocked_vision_response_and_flags_missing_fields() -> None:
+    fake_resp = _fake_vision_response(
+        [
+            [("Rx", 0.99)],
+            [("Tab", 0.91), ("Metformin", 0.86), ("1-0-1", 0.72)],
+        ]
+    )
+
+    class _FakeClient:
+        def document_text_detection(self, *, image, image_context, timeout):
+            return fake_resp
+
+    class _FakeVisionMod:
+        class Image:
+            def __init__(self, *, content: bytes) -> None:
+                self.content = content
+
+    result = run_handwriting_ocr(
+        _make_png_bytes(),
+        filename="synthetic.png",
+        requested_doc_type="prescription",
+        vision_client=_FakeClient(),
+        vision_mod=_FakeVisionMod(),
+    )
+
+    assert result.ocr_method == "cloud_vision"
+    assert len(result.items) == 1
+    fields = result.items[0].fields
+    assert fields["drug_name"].value == "Metformin"
+    assert fields["strength"].value == ""
+    assert fields["strength"].flagged is True
+    assert fields["frequency"].value == "1-0-1"
+    assert all(field.flagged and field.confidence <= 0.79 for field in fields.values())
+
+
 def test_handwriting_missing_credentials_or_api_error_falls_back_to_manual(monkeypatch) -> None:
     monkeypatch.setenv("ENABLE_HANDWRITING", "true")
     monkeypatch.setenv("GOOGLE_APPLICATION_CREDENTIALS", "")
@@ -121,3 +156,83 @@ def test_handwriting_missing_credentials_or_api_error_falls_back_to_manual(monke
     assert res2.status == "needs_review"
     assert res2.ocr_method == "manual"
     assert any("couldn't read the handwriting" in w.lower() for w in res2.warnings)
+
+
+def test_handwriting_empty_vision_response_falls_back_to_manual() -> None:
+    class _EmptyClient:
+        def document_text_detection(self, *, image, image_context, timeout):
+            return SimpleNamespace(error=None, full_text_annotation=None)
+
+    class _FakeVisionMod:
+        class Image:
+            def __init__(self, *, content: bytes) -> None:
+                self.content = content
+
+    result = run_handwriting_ocr(
+        _make_png_bytes(),
+        filename="synthetic.png",
+        requested_doc_type="prescription",
+        vision_client=_EmptyClient(),
+        vision_mod=_FakeVisionMod(),
+    )
+
+    assert result.status == "needs_review"
+    assert result.ocr_method == "manual"
+    assert result.items == []
+    assert result.is_handwritten is False
+    assert any("couldn't read the handwriting" in w.lower() for w in result.warnings)
+
+
+def test_handwriting_vision_response_error_falls_back_to_manual() -> None:
+    class _ErrorClient:
+        def document_text_detection(self, *, image, image_context, timeout):
+            return SimpleNamespace(
+                error=SimpleNamespace(message="synthetic service error"),
+                full_text_annotation=None,
+            )
+
+    class _FakeVisionMod:
+        class Image:
+            def __init__(self, *, content: bytes) -> None:
+                self.content = content
+
+    result = run_handwriting_ocr(
+        _make_png_bytes(),
+        filename="synthetic.png",
+        vision_client=_ErrorClient(),
+        vision_mod=_FakeVisionMod(),
+    )
+
+    assert result.status == "needs_review"
+    assert result.ocr_method == "manual"
+    assert result.items == []
+
+
+def test_handwriting_text_that_cannot_be_parsed_uses_distinct_manual_fallback() -> None:
+    fake_resp = _fake_vision_response(
+        [
+            [("Rx", 0.99)],
+            [("Take", 0.94), ("medicine", 0.88), ("as", 0.90), ("directed", 0.92)],
+        ]
+    )
+
+    class _FakeClient:
+        def document_text_detection(self, *, image, image_context, timeout):
+            return fake_resp
+
+    class _FakeVisionMod:
+        class Image:
+            def __init__(self, *, content: bytes) -> None:
+                self.content = content
+
+    result = run_handwriting_ocr(
+        _make_png_bytes(),
+        filename="synthetic.png",
+        requested_doc_type="prescription",
+        vision_client=_FakeClient(),
+        vision_mod=_FakeVisionMod(),
+    )
+
+    assert result.ocr_method == "manual"
+    assert result.items == []
+    assert any("couldn't identify medicine fields" in w.lower() for w in result.warnings)

@@ -13,7 +13,11 @@ import numpy as np
 from PIL import Image
 
 from app.config import get_settings
-from app.ocr.engine import PageOcrResult, group_words_into_lines
+from app.ocr.engine import (
+    LOW_CONFIDENCE_FAILURE_THRESHOLD,
+    PageOcrResult,
+    group_words_into_lines,
+)
 from app.ocr.input import load_document_pages
 from app.ocr.schema import BoxTransform, InputValidationError, WordRecord
 
@@ -23,6 +27,10 @@ HANDWRITING_MAX_BYTES = 4 * 1024 * 1024  # 4 MB per page
 HANDWRITING_TIMEOUT_SECONDS = 30.0
 HANDWRITING_FALLBACK_MESSAGE = (
     "We couldn't read the handwriting. Enter it here with the photo beside it."
+)
+HANDWRITING_PARSE_FALLBACK_MESSAGE = (
+    "We read the handwriting but couldn't identify medicine fields. "
+    "Enter them here with the photo beside it."
 )
 
 
@@ -107,7 +115,7 @@ def _create_vision_client() -> Any:
             code="MISSING_CREDENTIALS",
         )
 
-    os.environ.setdefault("GOOGLE_APPLICATION_CREDENTIALS", creds_path)
+    os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = creds_path
     try:
         from google.cloud import vision
     except ImportError as exc:
@@ -116,7 +124,13 @@ def _create_vision_client() -> Any:
             code="MISSING_PACKAGE",
         ) from exc
 
-    return vision.ImageAnnotatorClient(), vision
+    try:
+        return vision.ImageAnnotatorClient(), vision
+    except Exception as exc:
+        raise HandwritingFallbackError(
+            "Google Cloud Vision client could not be initialized.",
+            code="VISION_CLIENT_INIT_FAILED",
+        ) from exc
 
 
 def _vision_response_to_word_records(response: Any) -> list[WordRecord]:
@@ -341,7 +355,16 @@ def run_handwriting_ocr(
             )
         )
 
-    return _build_structured_result(
+    all_words = [word for page_result in page_results for word in page_result.words]
+    mean_conf = sum(word.conf for word in all_words) / len(all_words) if all_words else 0.0
+    if not all_words or mean_conf < LOW_CONFIDENCE_FAILURE_THRESHOLD:
+        return build_manual_fallback_result(
+            page_count=doc_input.page_count,
+            requested_doc_type=requested_doc_type,
+            elapsed_seconds=time.perf_counter() - t0,
+        )
+
+    result = _build_structured_result(
         page_results=page_results,
         page_count=doc_input.page_count,
         ocr_method="cloud_vision",
@@ -353,3 +376,11 @@ def run_handwriting_ocr(
         debug_ocr=bool(settings.DEBUG_OCR),
         t0=t0,
     )
+    if not result.items and not result.lab_items:
+        return build_manual_fallback_result(
+            page_count=doc_input.page_count,
+            requested_doc_type=requested_doc_type,
+            warning=HANDWRITING_PARSE_FALLBACK_MESSAGE,
+            elapsed_seconds=time.perf_counter() - t0,
+        )
+    return result

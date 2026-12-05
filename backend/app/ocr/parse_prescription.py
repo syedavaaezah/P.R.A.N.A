@@ -73,9 +73,48 @@ _TIMING_CANDIDATES = (
     ("Night", "night"),
 )
 _NON_MED_LINE_RE = re.compile(
-    r"^\s*(?:advice|diagnosis|c/o|h/o|k/c/o|o/e|bp|pulse|temp|spo2|weight|height|follow\s*up|review\s+after|signature|reg\.?\s*no)\b",
+    r"^\s*(?:advice|diagnosis|c/o|h/o|k/c/o|o/e|bp|pulse|temp|spo2|weight|height|"
+    r"follow\s*(?:up|these\s+instructions|instructions)|review\s+after|return\s+for|"
+    r"instructions?|signature|reg\.?\s*no|page\s+\d+|end\s+of\s+(?:prescription|report))\b",
     re.IGNORECASE,
 )
+_INSTRUCTION_START_RE = re.compile(
+    r"^\s*(?:take|use|apply|continue|stop|avoid|return|review|follow|please|do\s+not)\b",
+    re.IGNORECASE,
+)
+_TIMING_RE = re.compile(
+    r"\b(?:before\s+food|after\s+food|with\s+food|empty\s+stomach|at\s+bedtime|bedtime|"
+    r"morning|night)\b",
+    re.IGNORECASE,
+)
+_TABLE_LABELS = {
+    "medicine": "drug_name",
+    "medication": "drug_name",
+    "drug": "drug_name",
+    "name": "drug_name",
+    "sno": "_ignore",
+    "serial": "_ignore",
+    "number": "_ignore",
+    "no": "_ignore",
+    "qty": "_ignore",
+    "quantity": "_ignore",
+    "note": "_ignore",
+    "notes": "_ignore",
+    "remark": "_ignore",
+    "remarks": "_ignore",
+    "strength": "strength",
+    "dose": "strength",
+    "dosage": "strength",
+    "frequency": "frequency",
+    "freq": "frequency",
+    "duration": "duration",
+    "period": "duration",
+    "timing": "timing",
+    "time": "timing",
+    "when": "timing",
+    "instruction": "timing",
+    "instructions": "timing",
+}
 
 _FORM_MAP = {
     "tab": "tablet",
@@ -356,7 +395,14 @@ def _normalise_duration(raw_match: re.Match[str]) -> str:
 def _extract_drug_candidate_text(body: str) -> str:
     # Stop before strength, dash frequency, frequency code, or duration
     cut_positions: list[int] = []
-    for regex in (_STRENGTH_RE, _FREQ_DASH_RE, _FREQ_CODE_RE, _FREQ_PHRASE_RE, _DURATION_RE):
+    for regex in (
+        _STRENGTH_RE,
+        _FREQ_DASH_RE,
+        _FREQ_CODE_RE,
+        _FREQ_PHRASE_RE,
+        _DURATION_RE,
+        _TIMING_RE,
+    ):
         m = regex.search(body)
         if m:
             cut_positions.append(m.start())
@@ -364,34 +410,123 @@ def _extract_drug_candidate_text(body: str) -> str:
     return re.sub(r"\s+", " ", raw_name).strip(" ,.-:;")
 
 
+def _table_header_columns(line: OcrLine) -> dict[str, float] | None:
+    """Return x anchors for medicine table columns, or None for ordinary text."""
+    anchors: dict[str, float] = {}
+    has_medicine_label = False
+    for word in line.words:
+        token = re.sub(r"[^a-z]", "", word.text.lower())
+        if token in {"medicine", "medication", "drug"}:
+            has_medicine_label = True
+        field_name = _TABLE_LABELS.get(token)
+        if field_name is not None:
+            if field_name == "_ignore":
+                field_name = f"_ignore_{token}_{word.left:g}"
+            anchors[field_name] = min(anchors.get(field_name, word.left), word.left)
+    if not has_medicine_label or "drug_name" not in anchors or len(anchors) < 3:
+        return None
+    return anchors
+
+
+def _split_table_columns(
+    line: OcrLine,
+    anchors: dict[str, float],
+) -> dict[str, tuple[str, list[WordRecord]]]:
+    ordered = sorted(anchors.items(), key=lambda item: item[1])
+    cells: dict[str, list[WordRecord]] = {field_name: [] for field_name in anchors}
+    for word in line.words:
+        word_center = word.left + (word.width / 2.0)
+        col_index = 0
+        for idx in range(len(ordered) - 1):
+            boundary = (ordered[idx][1] + ordered[idx + 1][1]) / 2.0
+            if word_center >= boundary:
+                col_index = idx + 1
+        cells[ordered[col_index][0]].append(word)
+    return {
+        field_name: (
+            " ".join(word.text for word in sorted(words, key=lambda word: word.left)),
+            sorted(words, key=lambda word: word.left),
+        )
+        for field_name, words in cells.items()
+    }
+
+
+def _line_body(text: str) -> str:
+    body = text.strip()
+    prefix = _MED_PREFIX_LINE_RE.match(body)
+    if prefix:
+        return prefix.group("body")
+    numbered = _NUMBERED_LINE_RE.match(body)
+    if numbered:
+        return numbered.group("body")
+    return body
+
+
+def _has_medicine_details(text: str) -> bool:
+    return any(
+        regex.search(text)
+        for regex in (_STRENGTH_RE, _FREQ_DASH_RE, _FREQ_CODE_RE, _DURATION_RE, _TIMING_RE)
+    )
+
+
+def _is_non_medicine_line(text: str) -> bool:
+    body = _line_body(text)
+    return bool(
+        _NON_MED_LINE_RE.match(body)
+        or _INSTRUCTION_START_RE.match(body)
+        or _CLINIC_RE.search(text)
+    )
+
+
 def _looks_like_medicine_line(
     line: OcrLine,
     *,
     after_rx: bool,
     drug_dict: DrugDictionary,
+    table_cells: dict[str, tuple[str, list[WordRecord]]] | None = None,
 ) -> tuple[bool, str, float]:
     txt = line.text.strip()
-    if not txt or _NON_MED_LINE_RE.match(txt) or _CLINIC_RE.search(txt):
+    if not txt:
         return False, "", 0.0
 
-    m_prefix = _MED_PREFIX_LINE_RE.match(txt)
+    medicine_cell = table_cells.get("drug_name", ("", []))[0] if table_cells else txt
+    candidate_text = medicine_cell if table_cells else txt
+    if _is_non_medicine_line(candidate_text):
+        return False, "", 0.0
+    if table_cells is None and _CLINIC_RE.search(txt):
+        return False, "", 0.0
+
+    m_prefix = _MED_PREFIX_LINE_RE.match(medicine_cell.strip())
     if m_prefix:
         prefix_key = m_prefix.group("prefix").lower()
+        body = m_prefix.group("body")
+        if _INSTRUCTION_START_RE.match(body) or not re.search(r"[A-Za-z]", _extract_drug_candidate_text(body)):
+            return False, "", 0.0
         return True, _FORM_MAP.get(prefix_key, ""), 1.0
 
     m_num = _NUMBERED_LINE_RE.match(txt)
-    if after_rx and m_num:
-        return True, "", 0.9
+    if m_num:
+        numbered_body = m_num.group("body")
+        if _INSTRUCTION_START_RE.match(numbered_body):
+            return False, "", 0.0
+        name_candidate = _extract_drug_candidate_text(numbered_body)
+        details_present = _has_medicine_details(numbered_body)
+        match = drug_dict.match(name_candidate)
+        if (details_present and re.search(r"[A-Za-z]", name_candidate)) or match.score >= 92.0:
+            return True, "", 0.9
+
+    if table_cells:
+        cell_name = _line_body(medicine_cell)
+        name_candidate = _extract_drug_candidate_text(cell_name)
+        details_present = _has_medicine_details(txt)
+        match = drug_dict.match(name_candidate)
+        if re.search(r"[A-Za-z]", name_candidate) and (match.score >= 85.0 or details_present):
+            return True, "", 0.85
 
     if after_rx:
-        # Top dictionary fuzzy match >= 85 among first 1-3 tokens
-        tokens = re.findall(r"[A-Za-z][A-Za-z0-9\-]*", txt)
-        for n_tok in (3, 2, 1):
-            if len(tokens) >= n_tok:
-                candidate = " ".join(tokens[:n_tok])
-                match = drug_dict.match(candidate)
-                if match.score >= 85.0:
-                    return True, "", 0.85
+        candidate = _extract_drug_candidate_text(_line_body(txt))
+        if candidate and drug_dict.match(candidate).score >= 92.0:
+            return True, "", 0.85
 
     return False, "", 0.0
 
@@ -407,6 +542,7 @@ def parse_prescription(
     active_dict = drug_dict or get_drug_dictionary()
 
     raw_pairs: list[tuple[OcrLine, PageOcrResult]] = []
+    all_warnings: list[str] = []
     for page_res in page_results:
         kept_lines, page_warnings = filter_minimised_lines(
             page_res.lines,
@@ -414,17 +550,29 @@ def parse_prescription(
         )
         for ln in kept_lines:
             raw_pairs.append((ln, page_res))
-        # Deduplicate warnings while preserving order
-        page_res_warnings = page_warnings
-        for w in page_res_warnings:
-            pass
-
-    all_warnings: list[str] = []
-    for page_res in page_results:
-        _, page_warnings = filter_minimised_lines(page_res.lines, account_name=account_name)
         for w in page_warnings:
             if w not in all_warnings:
                 all_warnings.append(w)
+
+    table_context_by_index: dict[int, dict[str, float]] = {}
+    active_columns: dict[str, float] | None = None
+    active_page: int | None = None
+    for idx, (ln, page_res) in enumerate(raw_pairs):
+        if page_res.page_number != active_page:
+            active_page = page_res.page_number
+            active_columns = None
+        header_columns = _table_header_columns(ln)
+        if header_columns is not None:
+            active_columns = header_columns
+            continue
+        if _is_non_medicine_line(ln.text) and not any(
+            regex.search(ln.text)
+            for regex in (_STRENGTH_RE, _FREQ_DASH_RE, _FREQ_CODE_RE, _DURATION_RE)
+        ):
+            active_columns = None
+            continue
+        if active_columns is not None:
+            table_context_by_index[idx] = active_columns
 
     record_date = _extract_date(raw_pairs, handwriting=handwriting)
     doctor_name, clinic_name = _extract_doctor_and_clinic(raw_pairs, handwriting=handwriting)
@@ -441,10 +589,23 @@ def parse_prescription(
             i += 1
             continue
 
+        table_cells = (
+            _split_table_columns(ln, table_context_by_index[i])
+            if i in table_context_by_index
+            else None
+        )
+        if table_cells is not None:
+            table_name = _extract_drug_candidate_text(
+                _line_body(table_cells.get("drug_name", ("", []))[0])
+            )
+            table_name_tokens = re.findall(r"[A-Za-z0-9]+", table_name.lower())
+            if not any(token not in _FORM_MAP for token in table_name_tokens):
+                table_cells = None
         is_med, form_val, parse_factor = _looks_like_medicine_line(
             ln,
             after_rx=seen_rx,
             drug_dict=active_dict,
+            table_cells=table_cells,
         )
         if not is_med:
             i += 1
@@ -454,11 +615,19 @@ def parse_prescription(
         # Attach at most one continuation line directly below if indented or lacking bullet/prefix
         if i + 1 < len(raw_pairs):
             next_ln, next_page = raw_pairs[i + 1]
-            if next_page.page_number == page_res.page_number and not _NON_MED_LINE_RE.match(next_ln.text):
+            if (
+                next_page.page_number == page_res.page_number
+                and not _is_non_medicine_line(next_ln.text)
+            ):
                 next_is_med, _, _ = _looks_like_medicine_line(
                     next_ln,
                     after_rx=seen_rx,
                     drug_dict=active_dict,
+                    table_cells=(
+                        _split_table_columns(next_ln, table_context_by_index[i + 1])
+                        if i + 1 in table_context_by_index
+                        else None
+                    ),
                 )
                 is_indented = next_ln.left > ln.left + 15.0
                 lacks_bullet = not _NUMBERED_LINE_RE.match(next_ln.text) and not _MED_PREFIX_LINE_RE.match(next_ln.text)
@@ -486,7 +655,18 @@ def parse_prescription(
             if m_num:
                 body = m_num.group("body")
 
-        raw_drug_str = _extract_drug_candidate_text(body)
+        if table_cells is not None:
+            name_text, name_words = table_cells.get("drug_name", ("", []))
+            raw_drug_str = _extract_drug_candidate_text(_line_body(name_text))
+            drug_source_words = name_words
+            field_sources = {
+                field_name: cell_text
+                for field_name, (cell_text, _) in table_cells.items()
+            }
+        else:
+            raw_drug_str = _extract_drug_candidate_text(body)
+            drug_source_words = combined_words
+            field_sources = {}
         drug_match = active_dict.match(raw_drug_str, handwritten=handwriting)
 
         if handwriting:
@@ -514,7 +694,7 @@ def parse_prescription(
                 if note not in all_warnings:
                     all_warnings.append(note)
 
-        drug_words = _words_matching_substring(combined_words, raw_drug_str)
+        drug_words = _words_matching_substring(drug_source_words, raw_drug_str)
         drug_field = score_and_flag_field(
             value=drug_value,
             words=drug_words,
@@ -531,9 +711,18 @@ def parse_prescription(
         )
 
         # Strength
-        m_strength = _STRENGTH_RE.search(body)
+        strength_source = field_sources.get("strength", body)
+        m_strength = _STRENGTH_RE.search(strength_source)
+        if m_strength is None and table_cells is not None:
+            m_strength = _STRENGTH_RE.search(body)
+            strength_source = body
         strength_val = re.sub(r"\s+", " ", m_strength.group(0).strip()) if m_strength else ""
-        strength_words = _words_matching_substring(combined_words, strength_val) if strength_val else []
+        strength_word_source = (
+            table_cells.get("strength", ("", []))[1]
+            if table_cells is not None and strength_source != body
+            else combined_words
+        )
+        strength_words = _words_matching_substring(strength_word_source, strength_val) if strength_val else []
         strength_field = score_and_flag_field(
             value=strength_val,
             words=strength_words,
@@ -556,8 +745,17 @@ def parse_prescription(
         )
 
         # Frequency
-        freq_val, freq_text, freq_pf = _extract_frequency(body)
-        freq_words = _words_matching_substring(combined_words, freq_val) if freq_val else []
+        frequency_source = field_sources.get("frequency", body)
+        freq_val, freq_text, freq_pf = _extract_frequency(frequency_source)
+        if not freq_val and table_cells is not None:
+            frequency_source = body
+            freq_val, freq_text, freq_pf = _extract_frequency(frequency_source)
+        frequency_word_source = (
+            table_cells.get("frequency", ("", []))[1]
+            if table_cells is not None and frequency_source != body
+            else combined_words
+        )
+        freq_words = _words_matching_substring(frequency_word_source, freq_val) if freq_val else []
         freq_field = score_and_flag_field(
             value=freq_val,
             words=freq_words,
@@ -570,9 +768,18 @@ def parse_prescription(
         )
 
         # Duration
-        m_dur = _DURATION_RE.search(body)
+        duration_source = field_sources.get("duration", body)
+        m_dur = _DURATION_RE.search(duration_source)
+        if m_dur is None and table_cells is not None:
+            duration_source = body
+            m_dur = _DURATION_RE.search(duration_source)
         dur_val = _normalise_duration(m_dur) if m_dur else ""
-        dur_words = _words_matching_substring(combined_words, m_dur.group(0)) if m_dur else []
+        duration_word_source = (
+            table_cells.get("duration", ("", []))[1]
+            if table_cells is not None and duration_source != body
+            else combined_words
+        )
+        dur_words = _words_matching_substring(duration_word_source, m_dur.group(0)) if m_dur else []
         dur_field = score_and_flag_field(
             value=dur_val,
             words=dur_words,
@@ -584,8 +791,17 @@ def parse_prescription(
         )
 
         # Timing
-        timing_val = _extract_timing(body)
-        timing_words = _words_matching_substring(combined_words, timing_val) if timing_val else []
+        timing_source = field_sources.get("timing", body)
+        timing_val = _extract_timing(timing_source)
+        if not timing_val and table_cells is not None:
+            timing_source = body
+            timing_val = _extract_timing(timing_source)
+        timing_word_source = (
+            table_cells.get("timing", ("", []))[1]
+            if table_cells is not None and timing_source != body
+            else combined_words
+        )
+        timing_words = _words_matching_substring(timing_word_source, timing_val) if timing_val else []
         timing_field = score_and_flag_field(
             value=timing_val,
             words=timing_words,

@@ -47,6 +47,38 @@ def _line(text: str, *, y: float = 100.0, left: float = 50.0, conf: float = 95.0
     )
 
 
+def _positioned_line(cells: list[tuple[str, float]], *, y: float) -> OcrLine:
+    words: list[WordRecord] = []
+    for cell_text, start_x in cells:
+        cur_x = start_x
+        for token in cell_text.split():
+            width = max(12.0, len(token) * 10.0)
+            words.append(
+                WordRecord(
+                    text=token,
+                    conf=95.0,
+                    left=cur_x,
+                    top=y,
+                    width=width,
+                    height=24.0,
+                    block=1,
+                    par=1,
+                    line=int(y),
+                )
+            )
+            cur_x += width + 10.0
+    words.sort(key=lambda word: word.left)
+    return OcrLine(
+        words=words,
+        text=" ".join(word.text for word in words),
+        left=words[0].left,
+        top=y,
+        width=words[-1].left + words[-1].width - words[0].left,
+        height=24.0,
+        mean_conf=95.0,
+    )
+
+
 def _page(lines: list[OcrLine], *, width: int = 1000, height: int = 1400) -> PageOcrResult:
     words = [w for ln in lines for w in ln.words]
     return PageOcrResult(
@@ -139,6 +171,103 @@ def test_prescription_drug_matching_rules_and_continuation_lines() -> None:
     assert it4["strength"].confidence == 0.0
     assert it4["strength"].flagged is True
     assert it4["frequency"].value == "HS"
+
+
+def test_prescription_table_headers_and_instructions_are_not_medicine_rows() -> None:
+    lines = [
+        _line("Rx", y=150),
+        _line("1. Medicine Name Strength Frequency Duration Timing", y=185),
+        _line("1. Tab Metformin 500 mg 1-0-1 for 30 days after food", y=230),
+        _line("2. Tab Atorvastatin 10 mg 0-0-1 x 14 days at night", y=280),
+        _line("3. Tab Xyzqwertyl 20 mg 1-0-0", y=330),
+        _line("4. Follow these instructions and return for review after 7 days", y=390),
+        _line("5. 500 mg 1-0-0", y=430),
+        _line("6. Tab 500 mg BD", y=470),
+    ]
+
+    parsed = parse_prescription([_page(lines)])
+
+    assert len(parsed.items) == 3
+    first, second, unknown = [item.fields for item in parsed.items]
+    assert first["drug_name"].value == "Metformin"
+    assert first["strength"].value == "500 mg"
+    assert first["frequency"].value == "1-0-1"
+    assert first["duration"].value == "30 days"
+    assert first["timing"].value == "After food"
+    assert second["drug_name"].value == "Atorvastatin"
+    assert second["strength"].value == "10 mg"
+    assert second["frequency"].value == "0-0-1"
+    assert second["duration"].value == "14 days"
+    assert second["timing"].value == "Night"
+    assert unknown["drug_name"].value == "Xyzqwertyl"
+    assert unknown["drug_name"].flagged is True
+    assert unknown["drug_name"].suggestion is None
+
+
+def test_prescription_unknown_and_missing_fields_remain_flagged() -> None:
+    parsed = parse_prescription(
+        [
+            _page(
+                [
+                    _line("Rx", y=150),
+                    _line("1. Tab Unlistedcompound 500 mg", y=200, conf=55),
+                    _line("2. Tab Aspirin", y=250),
+                ]
+            )
+        ]
+    )
+
+    assert len(parsed.items) == 2
+    low_confidence = parsed.items[0].fields
+    assert low_confidence["drug_name"].value == "Unlistedcompound"
+    assert low_confidence["drug_name"].flagged is True
+    assert low_confidence["drug_name"].confidence < 0.8
+    assert low_confidence["frequency"].value == ""
+    assert low_confidence["frequency"].flagged is True
+    missing_strength = parsed.items[1].fields["strength"]
+    assert missing_strength.value == ""
+    assert missing_strength.confidence == 0.0
+    assert missing_strength.flagged is True
+
+
+def test_prescription_table_columns_keep_notes_out_of_medicine_and_fields() -> None:
+    lines = [
+        _line("Rx", y=150),
+        _positioned_line(
+            [
+                ("Notes", 20),
+                ("S.No.", 350),
+                ("Medicine Name", 410),
+                ("Strength", 650),
+                ("Frequency", 800),
+                ("Duration", 950),
+                ("Timing", 1100),
+            ],
+            y=185,
+        ),
+        _positioned_line(
+            [
+                ("Take medication with water", 20),
+                ("1.", 350),
+                ("Metformin", 410),
+                ("500 mg", 650),
+                ("1-0-1", 800),
+                ("30 days", 950),
+                ("After food", 1100),
+            ],
+            y=230,
+        ),
+    ]
+
+    parsed = parse_prescription([_page(lines, width=1500)])
+
+    assert len(parsed.items) == 1
+    fields = parsed.items[0].fields
+    assert fields["drug_name"].value == "Metformin"
+    assert fields["strength"].value == "500 mg"
+    assert fields["frequency"].value == "1-0-1"
+    assert fields["duration"].value == "30 days"
+    assert fields["timing"].value == "After food"
 
 
 def test_data_minimisation_strips_pii_and_warns_on_patient_mismatch() -> None:

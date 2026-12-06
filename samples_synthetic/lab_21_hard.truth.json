@@ -1,0 +1,39 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Renal & Thyroid Panel",
+    "lab_name": "Apollo Health Diagnostics",
+    "sample_date": "2022-10-17"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "HDL Cholesterol",
+      "value": "35.2",
+      "unit": "mg/dL",
+      "ref_range": "40-60",
+      "flag": "low"
+    },
+    {
+      "test_name": "Total Bilirubin",
+      "value": "1.4",
+      "unit": "mg/dL",
+      "ref_range": "0.2-1.2",
+      "flag": "high"
+    },
+    {
+      "test_name": "Vitamin D",
+      "value": "69.1",
+      "unit": "ng/mL",
+      "ref_range": "30-100",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Uric Acid",
+      "value": "7.9",
+      "unit": "mg/dL",
+      "ref_range": "3.5-7.2",
+      "flag": "high"
+    }
+  ]
+}

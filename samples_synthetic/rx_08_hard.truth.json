@@ -1,0 +1,44 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2022-03-25",
+    "doctor_name": "Dr. Ananya Sharma",
+    "clinic_name": "Green Valley Hospital"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ticagrelor",
+        "strength": "10 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "10 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Clarithromycin",
+        "strength": "100 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "2 weeks",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Fluticasone",
+        "strength": "100 mcg",
+        "form": "inhaler",
+        "frequency": "1-1-1",
+        "duration": "10 days",
+        "timing": "Before food"
+      }
+    }
+  ],
+  "lab_items": []
+}

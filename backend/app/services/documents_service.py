@@ -8,7 +8,7 @@ import json
 import re
 import uuid
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 
 from dateutil import parser as dateutil_parser
 from fastapi import HTTPException, Request, status
@@ -84,8 +84,9 @@ _FREQ_TEXT_MAP = {
 def _empty_ocr_field(*, flagged: bool = False) -> OcrFieldValue:
     return OcrFieldValue(
         value="",
-        confidence=0.0,
+        confidence=None,
         flagged=flagged,
+        status="needs_review" if flagged else "not_specified",
         box=NormalizedBox(),
     )
 
@@ -93,20 +94,26 @@ def _empty_ocr_field(*, flagged: bool = False) -> OcrFieldValue:
 def _to_ocr_field(
     val: str | None,
     *,
-    conf: float = 0.0,
+    conf: float | None = None,
     flagged: bool = False,
+    status: Literal["extracted", "needs_review", "not_specified"] | None = None,
     box: dict[str, Any] | None = None,
     raw: str | None = None,
     text: str | None = None,
     suggestion: str | None = None,
 ) -> OcrFieldValue:
     b = box or {}
+    resolved_value = val or ""
+    resolved_status: Literal["extracted", "needs_review", "not_specified"] = status or (
+        "needs_review" if flagged else ("extracted" if resolved_value.strip() else "not_specified")
+    )
     return OcrFieldValue(
-        value=val or "",
+        value=resolved_value,
         raw=raw,
         text=text,
-        confidence=float(conf),
+        confidence=float(conf) if conf is not None else None,
         flagged=bool(flagged),
+        status=resolved_status,
         suggestion=suggestion,
         box=NormalizedBox(
             page=b.get("page"),
@@ -287,8 +294,16 @@ def _persist_ocr_drafts(
             db.add(rec)
             db.flush()
             item_hints[rec.id] = {
-                "drug_name": {"raw": drug.raw, "suggestion": drug.suggestion},
-                "frequency": {"text": freq.text},
+                "drug_name": {
+                    "raw": drug.raw,
+                    "suggestion": drug.suggestion,
+                    "status": drug.status,
+                },
+                "strength": {"status": strength.status},
+                "form": {"status": form.status},
+                "frequency": {"text": freq.text, "status": freq.status},
+                "duration": {"status": dur.status},
+                "timing": {"status": timing.status},
             }
 
     if result.doc_type == "lab_report" or (result.doc_type == "unknown" and result.lab_items):
@@ -353,7 +368,7 @@ def _persist_ocr_drafts(
                 ref_text=lv_item.ref_text or lv_item.ref_range.value,
                 flag=lv_item.flag if lv_item.flag in ("normal", "low", "high", "critical", "unknown") else "unknown",
                 measured_on=measured_on,
-                confidence=lv_item.value.confidence,
+                confidence=lv_item.value.confidence or 0.0,
                 confirmed=False,
                 flagged=lv_flagged,
             )
@@ -584,15 +599,20 @@ def get_document_detail(db: Session, user: User, document_id: str) -> DocumentDe
     def _hdr_field(key: str, fallback_val: str = "") -> OcrFieldValue:
         meta = header_meta.get(key) or {}
         val = meta.get("value", fallback_val)
-        conf = float(meta.get("confidence", 0.0))
+        confidence_value = meta.get("confidence")
+        conf = float(confidence_value) if confidence_value is not None else None
         flagged = bool(meta.get("flagged", False))
-        if is_hw:
-            conf = min(conf, 0.79)
+        if not str(val or "").strip() and not meta.get("status"):
+            conf = None
+            flagged = False
+        if is_hw and str(val or "").strip():
+            conf = min(conf, 0.79) if conf is not None else None
             flagged = True
         return _to_ocr_field(
             val,
             conf=conf,
             flagged=flagged,
+            status=meta.get("status"),
             box=meta.get("box"),
             raw=meta.get("raw"),
             text=meta.get("text"),
@@ -638,15 +658,27 @@ def get_document_detail(db: Session, user: User, document_id: str) -> DocumentDe
             boxes_map: dict[str, Any] = fb,
             text_val: str | None = None,
         ) -> OcrFieldValue:
-            conf = float(fc_map.get(name, 0.0))
-            flagged = (name in ff_set) or is_hw
-            if is_hw:
-                conf = min(conf, 0.79)
             h = hints_map.get(name) or {}
+            value = str(fields_map.get(field_key, "") or "")
+            confidence_value = fc_map.get(name)
+            conf = float(confidence_value) if confidence_value is not None else None
+            status_hint = h.get("status")
+            required_field = field_key in {"drug_name", "strength"}
+            if not value.strip():
+                conf = None
+                flagged = status_hint == "needs_review" or (
+                    status_hint is None and required_field
+                )
+            else:
+                flagged = status_hint == "needs_review" if status_hint else name in ff_set
+                flagged = flagged or (is_hw and bool(value.strip()))
+            if is_hw and value.strip() and conf is not None:
+                conf = min(conf, 0.79)
             return _to_ocr_field(
-                str(fields_map.get(field_key, "") or ""),
+                value,
                 conf=conf,
                 flagged=flagged,
+                status=status_hint,
                 box=boxes_map.get(name),
                 raw=h.get("raw"),
                 text=text_val if text_val is not None else h.get("text"),
@@ -678,18 +710,28 @@ def get_document_detail(db: Session, user: User, document_id: str) -> DocumentDe
         def _lv_f(
             val: str,
             hint: dict[str, Any],
-            default_conf: float,
+            default_conf: float | None,
             *,
             row_flagged: bool = lv.flagged,
+            required: bool = False,
         ) -> OcrFieldValue:
-            conf = float(hint.get("confidence", default_conf))
-            flagged = bool(hint.get("flagged", row_flagged)) or is_hw
-            if is_hw:
+            confidence_value = hint.get("confidence", default_conf)
+            conf = float(confidence_value) if confidence_value is not None else None
+            status_hint = hint.get("status")
+            if not val.strip():
+                conf = None
+                flagged = status_hint == "needs_review" or (
+                    status_hint is None and required
+                )
+            else:
+                flagged = bool(hint.get("flagged", row_flagged)) or is_hw
+            if is_hw and val.strip() and conf is not None:
                 conf = min(conf, 0.79)
             return _to_ocr_field(
                 val,
                 conf=conf,
                 flagged=flagged,
+                status=status_hint,
                 box=hint.get("box"),
                 raw=hint.get("raw"),
                 text=hint.get("text"),
@@ -699,8 +741,8 @@ def get_document_detail(db: Session, user: User, document_id: str) -> DocumentDe
         lab_items.append(
             OcrLabItem(
                 item_id=lv.id,
-                test_name=_lv_f(lv.test_name, t_hint, lv.confidence),
-                value=_lv_f(lv.value_text, v_hint, lv.confidence),
+                test_name=_lv_f(lv.test_name, t_hint, lv.confidence, required=True),
+                value=_lv_f(lv.value_text, v_hint, lv.confidence, required=True),
                 unit=_lv_f(lv.unit, u_hint, lv.confidence),
                 ref_range=_lv_f(lv.ref_text, r_hint, lv.confidence),
                 flag=lv.flag,

@@ -1,0 +1,44 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-09-27",
+    "doctor_name": "Dr. Kavita Iyer",
+    "clinic_name": "City Care Clinic"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ferrous Ascorbate",
+        "strength": "10 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "5 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Sildenafil",
+        "strength": "40 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "2 weeks",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Glimepiride",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "30 days",
+        "timing": "Bedtime"
+      }
+    }
+  ],
+  "lab_items": []
+}

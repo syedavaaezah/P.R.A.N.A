@@ -1,0 +1,67 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Comprehensive Metabolic Panel",
+    "lab_name": "Central Pathology Centre",
+    "sample_date": "2025-08-24"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "Blood Urea",
+      "value": "26.5",
+      "unit": "mg/dL",
+      "ref_range": "15-40",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Haemoglobin",
+      "value": "16.3",
+      "unit": "g/dL",
+      "ref_range": "12-17",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Total Cholesterol",
+      "value": "136.4",
+      "unit": "mg/dL",
+      "ref_range": "0-200",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Triglycerides",
+      "value": "180.6",
+      "unit": "mg/dL",
+      "ref_range": "0-150",
+      "flag": "high"
+    },
+    {
+      "test_name": "HbA1c",
+      "value": "4.2",
+      "unit": "%",
+      "ref_range": "4-5.6",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Random Glucose",
+      "value": "54.3",
+      "unit": "mg/dL",
+      "ref_range": "70-140",
+      "flag": "low"
+    },
+    {
+      "test_name": "Potassium",
+      "value": "3.2",
+      "unit": "mEq/L",
+      "ref_range": "3.5-5.1",
+      "flag": "low"
+    },
+    {
+      "test_name": "T3",
+      "value": "55.9",
+      "unit": "ng/dL",
+      "ref_range": "80-200",
+      "flag": "low"
+    }
+  ]
+}

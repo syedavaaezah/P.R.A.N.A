@@ -78,13 +78,24 @@ def test_handwriting_flag_everything_cap_0_79_and_no_auto_accept() -> None:
     assert res.doc_type == "prescription"
     assert len(res.items) == 1
 
-    # Every field must be flagged=True and confidence <= 0.79
+    # Every extracted field must be flagged; absent optional fields stay unspecified.
     for field in res.header.values():
-        assert field.flagged is True
-        assert field.confidence <= 0.79
+        if field.value:
+            assert field.flagged is True
+            assert field.confidence is not None and field.confidence <= 0.79
+        else:
+            assert field.flagged is False
+            assert field.confidence is None
     for field in res.items[0].fields.values():
-        assert field.flagged is True
-        assert field.confidence <= 0.79
+        if field.value:
+            assert field.flagged is True
+            assert field.confidence is not None and field.confidence <= 0.79
+        elif field.status == "not_specified":
+            assert field.flagged is False
+            assert field.confidence is None
+        else:
+            assert field.flagged is True
+            assert field.confidence is None
 
     # Drug name is never auto-accepted; suggestion is provided
     assert res.items[0].fields["drug_name"].suggestion == "Metformin"
@@ -121,8 +132,12 @@ def test_handwriting_parses_mocked_vision_response_and_flags_missing_fields() ->
     assert fields["drug_name"].value == "Metformin"
     assert fields["strength"].value == ""
     assert fields["strength"].flagged is True
+    assert fields["strength"].confidence is None
+    assert fields["strength"].status == "needs_review"
     assert fields["frequency"].value == "1-0-1"
-    assert all(field.flagged and field.confidence <= 0.79 for field in fields.values())
+    assert fields["frequency"].flagged is True
+    assert fields["duration"].status == "not_specified"
+    assert fields["duration"].flagged is False
 
 
 def test_handwriting_missing_credentials_or_api_error_falls_back_to_manual(monkeypatch) -> None:

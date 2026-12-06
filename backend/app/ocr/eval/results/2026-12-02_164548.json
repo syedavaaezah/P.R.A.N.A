@@ -1,0 +1,1855 @@
+{
+  "generated_at": "2026-12-02T16:45:48.868211+00:00",
+  "summary": {
+    "dataset": "tmp3a0cpa10",
+    "variant": "basic",
+    "sample_count": 30,
+    "total_pages": 30,
+    "total_seconds": 41.11410639999849,
+    "mean_seconds_per_page": 1.3704702133332831,
+    "doc_type_correct": 30,
+    "doc_type_accuracy": 1.0,
+    "field_stats": {
+      "clinic_name": {
+        "correct": 6,
+        "total": 15,
+        "accuracy": 0.4
+      },
+      "doctor_name": {
+        "correct": 7,
+        "total": 15,
+        "accuracy": 0.4666666666666667
+      },
+      "drug_name": {
+        "correct": 38,
+        "total": 49,
+        "accuracy": 0.7755102040816326
+      },
+      "duration": {
+        "correct": 38,
+        "total": 45,
+        "accuracy": 0.8444444444444444
+      },
+      "form": {
+        "correct": 38,
+        "total": 45,
+        "accuracy": 0.8444444444444444
+      },
+      "frequency": {
+        "correct": 41,
+        "total": 45,
+        "accuracy": 0.9111111111111111
+      },
+      "lab_name": {
+        "correct": 6,
+        "total": 15,
+        "accuracy": 0.4
+      },
+      "record_date": {
+        "correct": 12,
+        "total": 15,
+        "accuracy": 0.8
+      },
+      "ref_range": {
+        "correct": 65,
+        "total": 87,
+        "accuracy": 0.7471264367816092
+      },
+      "report_name": {
+        "correct": 8,
+        "total": 15,
+        "accuracy": 0.5333333333333333
+      },
+      "sample_date": {
+        "correct": 13,
+        "total": 15,
+        "accuracy": 0.8666666666666667
+      },
+      "strength": {
+        "correct": 39,
+        "total": 45,
+        "accuracy": 0.8666666666666667
+      },
+      "test_name": {
+        "correct": 68,
+        "total": 87,
+        "accuracy": 0.7816091954022989
+      },
+      "timing": {
+        "correct": 41,
+        "total": 46,
+        "accuracy": 0.8913043478260869
+      },
+      "unit": {
+        "correct": 61,
+        "total": 87,
+        "accuracy": 0.7011494252873564
+      },
+      "value": {
+        "correct": 62,
+        "total": 87,
+        "accuracy": 0.7126436781609196
+      }
+    },
+    "numeric_lab_value": {
+      "correct": 62,
+      "total": 87,
+      "accuracy": 0.7126436781609196
+    },
+    "lab_flag_accuracy": {
+      "correct": 64,
+      "total": 87,
+      "accuracy": 0.735632183908046
+    },
+    "flag_metrics": {
+      "tp": 82,
+      "fp": 82,
+      "fn": 88,
+      "tn": 461,
+      "total_fields": 713,
+      "precision": 0.5,
+      "recall": 0.4823529411764706,
+      "silent_error_rate": 0.12342215988779803
+    },
+    "handwriting": null,
+    "diffs": [
+      {
+        "sample": "lab_01_clean",
+        "field": "lab_items[3].ref_range",
+        "expected": "4.5-12",
+        "got": "45-12",
+        "confidence": 0.31,
+        "flagged": true,
+        "raw_line": "T4 3.2L ug/dL 45-12"
+      },
+      {
+        "sample": "lab_01_clean",
+        "field": "lab_items[6].value",
+        "expected": "1.1",
+        "got": "1.4",
+        "confidence": 0.74,
+        "flagged": true,
+        "raw_line": "Platelet Count 1.4L lakh/mcL 1.5-4.5"
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "header.report_name",
+        "expected": "Complete Health Checkup Report",
+        "got": "End of report",
+        "confidence": 0.8580000000000001,
+        "flagged": false,
+        "raw_line": "End of report"
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "header.lab_name",
+        "expected": "CareWell Clinical Laboratory",
+        "got": "CareWell Complete Patient: Karan Health Malhotra Clin Checkup ical Report Laboratory Collected: 2107/2024",
+        "confidence": 0.8265,
+        "flagged": false,
+        "raw_line": "CareWell Complete Patient: Karan Health Malhotra Clin Checkup ical Report Laboratory Collected: 2107/2024"
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "header.sample_date",
+        "expected": "2024-07-21",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[0].test_name",
+        "expected": "Haemoglobin",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[0].value",
+        "expected": "10.9",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[0].unit",
+        "expected": "g/dL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[0].ref_range",
+        "expected": "12-17",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[0].flag",
+        "expected": "low",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[1].test_name",
+        "expected": "MCV",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[1].value",
+        "expected": "98.0",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[1].unit",
+        "expected": "fL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[1].ref_range",
+        "expected": "80-100",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[1].flag",
+        "expected": "normal",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[2].test_name",
+        "expected": "Alkaline Phosphatase",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[2].value",
+        "expected": "33.9",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[2].unit",
+        "expected": "U/L",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[2].ref_range",
+        "expected": "44-147",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[2].flag",
+        "expected": "low",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[3].test_name",
+        "expected": "T4",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[3].value",
+        "expected": "3.2",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[3].unit",
+        "expected": "ug/dL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[3].ref_range",
+        "expected": "4.5-12",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[3].flag",
+        "expected": "low",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[4].value",
+        "expected": "1.6",
+        "got": "0",
+        "confidence": 0.92,
+        "flagged": true,
+        "raw_line": "T4 Creatinine 3.2L 46H ug/dL mg/dL 45-12 0.6-1.3"
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[4].unit",
+        "expected": "mg/dL",
+        "got": ".",
+        "confidence": 0.9,
+        "flagged": false,
+        "raw_line": "T4 Creatinine 3.2L 46H ug/dL mg/dL 45-12 0.6-1.3"
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[4].ref_range",
+        "expected": "0.6-1.3",
+        "got": "6-1.3",
+        "confidence": 0.92,
+        "flagged": false,
+        "raw_line": "T4 Creatinine 3.2L 46H ug/dL mg/dL 45-12 0.6-1.3"
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[4].flag",
+        "expected": "high",
+        "got": "low",
+        "confidence": 1.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[5].test_name",
+        "expected": "Vitamin B12",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[5].value",
+        "expected": "960.1",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[5].unit",
+        "expected": "pg/mL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[5].ref_range",
+        "expected": "200-900",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[5].flag",
+        "expected": "high",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[6].test_name",
+        "expected": "Platelet Count",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[6].value",
+        "expected": "1.1",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[6].unit",
+        "expected": "lakh/mcL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[6].ref_range",
+        "expected": "1.5-4.5",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[6].flag",
+        "expected": "low",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[7].test_name",
+        "expected": "Total Cholesterol",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[7].value",
+        "expected": "165.7",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[7].unit",
+        "expected": "mg/dL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[7].ref_range",
+        "expected": "0-200",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[7].flag",
+        "expected": "normal",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[8].test_name",
+        "expected": "Fasting Glucose",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[8].value",
+        "expected": "63.4",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[8].unit",
+        "expected": "mg/dL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[8].ref_range",
+        "expected": "70-100",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_hard",
+        "field": "lab_items[8].flag",
+        "expected": "low",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_01_mild",
+        "field": "lab_items[5].unit",
+        "expected": "pg/mL",
+        "got": "pg/mt",
+        "confidence": 0.64,
+        "flagged": true,
+        "raw_line": "Vitamin B12 960.1 H pg/mt 200-900"
+      },
+      {
+        "sample": "lab_01_mild",
+        "field": "lab_items[6].value",
+        "expected": "1.1",
+        "got": "1",
+        "confidence": 0.78625,
+        "flagged": true,
+        "raw_line": "Platelet Count Vib lakh/meL 1.5-4.5"
+      },
+      {
+        "sample": "lab_01_mild",
+        "field": "lab_items[6].unit",
+        "expected": "lakh/mcL",
+        "got": "akh/meL",
+        "confidence": 0.89,
+        "flagged": false,
+        "raw_line": "Platelet Count Vib lakh/meL 1.5-4.5"
+      },
+      {
+        "sample": "lab_02_clean",
+        "field": "header.lab_name",
+        "expected": "CareWell Clinical Laboratory",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_02_hard",
+        "field": "header.report_name",
+        "expected": "Comprehensive Metabolic Panel",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_02_hard",
+        "field": "header.lab_name",
+        "expected": "CareWell Clinical Laboratory",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_02_hard",
+        "field": "lab_items[1].value",
+        "expected": "22.3",
+        "got": "22.38",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "Vitamin D 22.38 ng/mL 30-100"
+      },
+      {
+        "sample": "lab_02_hard",
+        "field": "lab_items[2].test_name",
+        "expected": "HbA1c",
+        "got": "Haemoglobin",
+        "confidence": 0.74,
+        "flagged": true,
+        "raw_line": "HbAIc 5.2 % 4-5.6"
+      },
+      {
+        "sample": "lab_02_mild",
+        "field": "header.report_name",
+        "expected": "Comprehensive Metabolic Panel",
+        "got": "omprehensive Metabolic Panel |",
+        "confidence": 0.7515,
+        "flagged": true,
+        "raw_line": "omprehensive Metabolic Panel |"
+      },
+      {
+        "sample": "lab_02_mild",
+        "field": "header.lab_name",
+        "expected": "CareWell Clinical Laboratory",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_02_mild",
+        "field": "lab_items[2].test_name",
+        "expected": "HbA1c",
+        "got": "Haemoglobin",
+        "confidence": 0.91,
+        "flagged": false,
+        "raw_line": "HbAic 5.2 % 4-5.6"
+      },
+      {
+        "sample": "lab_03_clean",
+        "field": "lab_items[0].value",
+        "expected": "1.4",
+        "got": "14",
+        "confidence": 0.92,
+        "flagged": false,
+        "raw_line": "Total Bilirubin 14H mg/dL 0.2-1.2"
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "header.report_name",
+        "expected": "Routine Biochemistry Report",
+        "got": "Routine CareWell] Biochemistry Clinical Report L aboratory",
+        "confidence": 0.7444285714285714,
+        "flagged": true,
+        "raw_line": "Routine CareWell] Biochemistry Clinical Report L aboratory"
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "header.lab_name",
+        "expected": "CareWell Clinical Laboratory",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[0].value",
+        "expected": "1.4",
+        "got": "0",
+        "confidence": 0.87,
+        "flagged": true,
+        "raw_line": "Total Bilirubin Lai mg/dL 0.2-1.2"
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[0].unit",
+        "expected": "mg/dL",
+        "got": ".",
+        "confidence": 0.87,
+        "flagged": false,
+        "raw_line": "Total Bilirubin Lai mg/dL 0.2-1.2"
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[0].ref_range",
+        "expected": "0.2-1.2",
+        "got": "2-1.2",
+        "confidence": 0.87,
+        "flagged": false,
+        "raw_line": "Total Bilirubin Lai mg/dL 0.2-1.2"
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[0].flag",
+        "expected": "high",
+        "got": "low",
+        "confidence": 1.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[1].test_name",
+        "expected": "HDL Cholesterol",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[1].value",
+        "expected": "37.1",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[1].unit",
+        "expected": "mg/dL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[1].ref_range",
+        "expected": "40-60",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[1].flag",
+        "expected": "low",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[2].test_name",
+        "expected": "Calcium",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[2].value",
+        "expected": "11.0",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[2].unit",
+        "expected": "mg/dL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[2].ref_range",
+        "expected": "8.5-10.5",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[2].flag",
+        "expected": "high",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[3].unit",
+        "expected": "pg/mL",
+        "got": "P2e/mL",
+        "confidence": 0.48,
+        "flagged": true,
+        "raw_line": "Vitamin B12 976.5H P2e/mL 200-900"
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[4].ref_range",
+        "expected": "3.5-5.1",
+        "got": "3.5-5,]",
+        "confidence": 0.408,
+        "flagged": true,
+        "raw_line": "Potassium 4.3 mEq/L 3.5-5,]"
+      },
+      {
+        "sample": "lab_03_hard",
+        "field": "lab_items[4].flag",
+        "expected": "normal",
+        "got": "unknown",
+        "confidence": 1.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_mild",
+        "field": "lab_items[0].value",
+        "expected": "1.4",
+        "got": "0",
+        "confidence": 0.84,
+        "flagged": true,
+        "raw_line": "Total Bilirubin L4H mg/dL 0.2-1.2"
+      },
+      {
+        "sample": "lab_03_mild",
+        "field": "lab_items[0].unit",
+        "expected": "mg/dL",
+        "got": ".",
+        "confidence": 0.84,
+        "flagged": false,
+        "raw_line": "Total Bilirubin L4H mg/dL 0.2-1.2"
+      },
+      {
+        "sample": "lab_03_mild",
+        "field": "lab_items[0].ref_range",
+        "expected": "0.2-1.2",
+        "got": "2-1.2",
+        "confidence": 0.84,
+        "flagged": false,
+        "raw_line": "Total Bilirubin L4H mg/dL 0.2-1.2"
+      },
+      {
+        "sample": "lab_03_mild",
+        "field": "lab_items[0].flag",
+        "expected": "high",
+        "got": "low",
+        "confidence": 1.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_03_mild",
+        "field": "lab_items[4].value",
+        "expected": "4.3",
+        "got": "43",
+        "confidence": 0.93,
+        "flagged": true,
+        "raw_line": "Potassium 43 mEq/L 3.5-5.1"
+      },
+      {
+        "sample": "lab_03_mild",
+        "field": "lab_items[4].flag",
+        "expected": "normal",
+        "got": "high",
+        "confidence": 1.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_clean",
+        "field": "lab_items[0].test_name",
+        "expected": "HbA1c",
+        "got": "Haemoglobin",
+        "confidence": 0.8,
+        "flagged": false,
+        "raw_line": "HbAic 5.3 % 4-5.6"
+      },
+      {
+        "sample": "lab_04_clean",
+        "field": "lab_items[1].value",
+        "expected": "1.1",
+        "got": "11",
+        "confidence": 0.79,
+        "flagged": true,
+        "raw_line": "Creatinine 11 mg/dL 0.6-1.3"
+      },
+      {
+        "sample": "lab_04_clean",
+        "field": "lab_items[1].flag",
+        "expected": "normal",
+        "got": "high",
+        "confidence": 1.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_clean",
+        "field": "lab_items[2].test_name",
+        "expected": "WBC Count",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_clean",
+        "field": "lab_items[2].value",
+        "expected": "2322",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_clean",
+        "field": "lab_items[2].unit",
+        "expected": "cells/mcL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_clean",
+        "field": "lab_items[2].ref_range",
+        "expected": "4000-11000",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_clean",
+        "field": "lab_items[2].flag",
+        "expected": "low",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "header.lab_name",
+        "expected": "Central Pathology Centre",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "header.sample_date",
+        "expected": "2025-06-26",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[0].test_name",
+        "expected": "HbA1c",
+        "got": "Haemoglobin",
+        "confidence": 0.77,
+        "flagged": true,
+        "raw_line": "HbAtc 5.3 % 4-5.6"
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[1].value",
+        "expected": "1.1",
+        "got": "9",
+        "confidence": 0.52,
+        "flagged": true,
+        "raw_line": "Creatinine Li mg/dL 9.6-1.3"
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[1].unit",
+        "expected": "mg/dL",
+        "got": ".",
+        "confidence": 0.52,
+        "flagged": true,
+        "raw_line": "Creatinine Li mg/dL 9.6-1.3"
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[1].ref_range",
+        "expected": "0.6-1.3",
+        "got": "6-1.3",
+        "confidence": 0.52,
+        "flagged": true,
+        "raw_line": "Creatinine Li mg/dL 9.6-1.3"
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[1].flag",
+        "expected": "normal",
+        "got": "high",
+        "confidence": 1.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[2].test_name",
+        "expected": "WBC Count",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[2].value",
+        "expected": "2322",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[2].unit",
+        "expected": "cells/mcL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[2].ref_range",
+        "expected": "4000-11000",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[2].flag",
+        "expected": "low",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[3].test_name",
+        "expected": "Post-Prandial Glucose",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[3].value",
+        "expected": "146.2",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[3].unit",
+        "expected": "mg/dL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[3].ref_range",
+        "expected": "70-140",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[3].flag",
+        "expected": "high",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_hard",
+        "field": "lab_items[4].unit",
+        "expected": "mg/dL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "HDL Cholestero} 62.8 H"
+      },
+      {
+        "sample": "lab_04_mild",
+        "field": "lab_items[0].test_name",
+        "expected": "HbA1c",
+        "got": "Haemoglobin",
+        "confidence": 0.66,
+        "flagged": true,
+        "raw_line": "HbAic 5.3 % 4-5.6"
+      },
+      {
+        "sample": "lab_04_mild",
+        "field": "lab_items[2].test_name",
+        "expected": "WBC Count",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_mild",
+        "field": "lab_items[2].value",
+        "expected": "2322",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_mild",
+        "field": "lab_items[2].unit",
+        "expected": "cells/mcL",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_mild",
+        "field": "lab_items[2].ref_range",
+        "expected": "4000-11000",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_04_mild",
+        "field": "lab_items[2].flag",
+        "expected": "low",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_05_clean",
+        "field": "header.report_name",
+        "expected": "Routine Biochemistry Report",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_05_clean",
+        "field": "header.lab_name",
+        "expected": "Precision Pathology Lab",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_05_hard",
+        "field": "header.report_name",
+        "expected": "Routine Biochemistry Report",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_05_hard",
+        "field": "header.lab_name",
+        "expected": "Precision Pathology Lab",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_05_hard",
+        "field": "lab_items[0].unit",
+        "expected": "mg/dL",
+        "got": "mg/db",
+        "confidence": 0.37,
+        "flagged": true,
+        "raw_line": "LDL Cholesterol 73.0 mg/db 0-100"
+      },
+      {
+        "sample": "lab_05_hard",
+        "field": "lab_items[4].value",
+        "expected": "10.0",
+        "got": "4",
+        "confidence": 0.875,
+        "flagged": false,
+        "raw_line": "T4 aa ic.o ug/dL 4.5-12"
+      },
+      {
+        "sample": "lab_05_hard",
+        "field": "lab_items[4].unit",
+        "expected": "ug/dL",
+        "got": ".",
+        "confidence": 0.505,
+        "flagged": true,
+        "raw_line": "T4 aa ic.o ug/dL 4.5-12"
+      },
+      {
+        "sample": "lab_05_hard",
+        "field": "lab_items[4].ref_range",
+        "expected": "4.5-12",
+        "got": "5-12",
+        "confidence": 0.85,
+        "flagged": false,
+        "raw_line": "T4 aa ic.o ug/dL 4.5-12"
+      },
+      {
+        "sample": "lab_05_hard",
+        "field": "lab_items[4].flag",
+        "expected": "normal",
+        "got": "low",
+        "confidence": 1.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_05_hard",
+        "field": "lab_items[5].unit",
+        "expected": "mg/dL",
+        "got": "mg/db",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "Fasting Glucose 79.7 mg/db ~~ . 70-100"
+      },
+      {
+        "sample": "lab_05_hard",
+        "field": "lab_items[5].ref_range",
+        "expected": "70-100",
+        "got": "~~ . 70-100",
+        "confidence": 0.60775,
+        "flagged": true,
+        "raw_line": "Fasting Glucose 79.7 mg/db ~~ . 70-100"
+      },
+      {
+        "sample": "lab_05_hard",
+        "field": "lab_items[5].flag",
+        "expected": "normal",
+        "got": "unknown",
+        "confidence": 1.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_05_mild",
+        "field": "header.report_name",
+        "expected": "Routine Biochemistry Report",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_05_mild",
+        "field": "header.lab_name",
+        "expected": "Precision Pathology Lab",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "lab_05_mild",
+        "field": "lab_items[2].unit",
+        "expected": "mg/dL",
+        "got": "mg/db",
+        "confidence": 0.29,
+        "flagged": true,
+        "raw_line": "Calcium 9.6 mg/db 8.5-10.5"
+      },
+      {
+        "sample": "rx_01_clean",
+        "field": "items[1].timing",
+        "expected": "After food",
+        "got": "Before food",
+        "confidence": 0.9119999999999999,
+        "flagged": false,
+        "raw_line": "2. Cream Clotrimazole 1% 1-1-1 afier food x 30 days"
+      },
+      {
+        "sample": "rx_01_hard",
+        "field": "header.record_date",
+        "expected": "2023-02-15",
+        "got": "2023-02-05",
+        "confidence": 0.9566666666666667,
+        "flagged": true,
+        "raw_line": "Lotus Health Clinic Date: 1 5/02/2023"
+      },
+      {
+        "sample": "rx_01_hard",
+        "field": "header.clinic_name",
+        "expected": "Lotus Health Clinic",
+        "got": "Lotus Health Clinic Date: 1 5/02/2023",
+        "confidence": 0.9088333333333333,
+        "flagged": false,
+        "raw_line": "Lotus Health Clinic Date: 1 5/02/2023"
+      },
+      {
+        "sample": "rx_01_hard",
+        "field": "items[0].drug_name",
+        "expected": "Dapagliflozin",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_01_hard",
+        "field": "items[0].strength",
+        "expected": "500 mg",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_01_hard",
+        "field": "items[0].form",
+        "expected": "tablet",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_01_hard",
+        "field": "items[0].frequency",
+        "expected": "1-0-0",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_01_hard",
+        "field": "items[0].duration",
+        "expected": "5 days",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_01_hard",
+        "field": "items[0].timing",
+        "expected": "After food",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_01_hard",
+        "field": "items[1].strength",
+        "expected": "1%",
+        "got": "4%",
+        "confidence": 0.95,
+        "flagged": false,
+        "raw_line": "2, Cream Clotrimazole 4% 1-1-1 after food x 30 days"
+      },
+      {
+        "sample": "rx_01_hard",
+        "field": "items[1].form",
+        "expected": "cream",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "2, Cream Clotrimazole 4% 1-1-1 after food x 30 days"
+      },
+      {
+        "sample": "rx_02_clean",
+        "field": "header.doctor_name",
+        "expected": "Dr. S. Rao",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_02_clean",
+        "field": "header.clinic_name",
+        "expected": "City Care Clinic",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_02_clean",
+        "field": "items[2].drug_name",
+        "expected": "Moxifloxacin Eye Drops",
+        "got": "Moxifloxacin",
+        "confidence": 0.7975,
+        "flagged": true,
+        "raw_line": "3. Drops Moxifloxacin Eye Drops 1% 1-1-1 After food for 2 weeks"
+      },
+      {
+        "sample": "rx_02_hard",
+        "field": "header.doctor_name",
+        "expected": "Dr. S. Rao",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_02_hard",
+        "field": "header.clinic_name",
+        "expected": "City Care Clinic",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_02_hard",
+        "field": "items[1].duration",
+        "expected": "5 days",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "2. Tab Levothyroxine 20mg TDS With food for S days"
+      },
+      {
+        "sample": "rx_02_hard",
+        "field": "items[2].drug_name",
+        "expected": "Moxifloxacin Eye Drops",
+        "got": "Moxifloxacin",
+        "confidence": 0.8975,
+        "flagged": false,
+        "raw_line": "3. Drops Moxifloxacin Eye Drops 1% 1-1-1 After food for 2 weeks"
+      },
+      {
+        "sample": "rx_02_hard",
+        "field": "items[3].form",
+        "expected": "tablet",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "4, Tab Rifaximin 10mg 1-1-1 After food for 10 days"
+      },
+      {
+        "sample": "rx_02_hard",
+        "field": "extra_items[4].drug_name",
+        "expected": "",
+        "got": "a",
+        "confidence": 0.153,
+        "flagged": true,
+        "raw_line": "a"
+      },
+      {
+        "sample": "rx_02_mild",
+        "field": "header.doctor_name",
+        "expected": "Dr. S. Rao",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_02_mild",
+        "field": "header.clinic_name",
+        "expected": "City Care Clinic",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_02_mild",
+        "field": "items[2].drug_name",
+        "expected": "Moxifloxacin Eye Drops",
+        "got": "Moxifloxacin",
+        "confidence": 0.885,
+        "flagged": false,
+        "raw_line": "3. Drops Moxifloxacin Eye Drops 1% 1-1-1 After food for 2 weeks"
+      },
+      {
+        "sample": "rx_03_hard",
+        "field": "header.record_date",
+        "expected": "2023-08-25",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_03_hard",
+        "field": "header.doctor_name",
+        "expected": "Dr. Rajesh Kulkarni",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_03_hard",
+        "field": "header.clinic_name",
+        "expected": "Sunrise Medical Centre",
+        "got": "Sunrise Med ical Centre",
+        "confidence": 0.8835,
+        "flagged": false,
+        "raw_line": "Sunrise Med ical Centre"
+      },
+      {
+        "sample": "rx_03_hard",
+        "field": "items[0].form",
+        "expected": "capsule",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "1, Cap Duloxetine 100 mg 1-1"
+      },
+      {
+        "sample": "rx_03_hard",
+        "field": "items[0].frequency",
+        "expected": "1-1-1",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "1, Cap Duloxetine 100 mg 1-1"
+      },
+      {
+        "sample": "rx_03_hard",
+        "field": "items[0].duration",
+        "expected": "2 weeks",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "1, Cap Duloxetine 100 mg 1-1"
+      },
+      {
+        "sample": "rx_03_hard",
+        "field": "items[0].timing",
+        "expected": "With food",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "1, Cap Duloxetine 100 mg 1-1"
+      },
+      {
+        "sample": "rx_04_clean",
+        "field": "items[1].form",
+        "expected": "cream",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "2, Cream Ketoconazole 1% 1-0-0 before food x 5 days"
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "header.record_date",
+        "expected": "2025-10-25",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "header.doctor_name",
+        "expected": "Dr. Vikram Mehta",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "header.clinic_name",
+        "expected": "Aarogya Nursing Home",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "items[0].drug_name",
+        "expected": "Ketorolac",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "items[0].strength",
+        "expected": "50 mg",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "items[0].form",
+        "expected": "tablet",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "items[0].frequency",
+        "expected": "1-0-1",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "items[0].duration",
+        "expected": "30 days",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "items[0].timing",
+        "expected": "Bedtime",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": false,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "items[1].strength",
+        "expected": "1%",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "2, Cream Ketoconazole 196 1-0-0 before {ood x5 days"
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "items[1].form",
+        "expected": "cream",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "2, Cream Ketoconazole 196 1-0-0 before {ood x5 days"
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "items[1].duration",
+        "expected": "5 days",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "2, Cream Ketoconazole 196 1-0-0 before {ood x5 days"
+      },
+      {
+        "sample": "rx_04_hard",
+        "field": "items[2].duration",
+        "expected": "30 days",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "3. Tab oxcarbazepine 40 mg TDS after {ood x 3\u00b0 days"
+      },
+      {
+        "sample": "rx_04_mild",
+        "field": "extra_items[3].drug_name",
+        "expected": "",
+        "got": "a",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "a"
+      },
+      {
+        "sample": "rx_05_clean",
+        "field": "header.doctor_name",
+        "expected": "Dr. S. Rao",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_05_clean",
+        "field": "header.clinic_name",
+        "expected": "Green Valley Hospital",
+        "got": "Green Valliay hospital",
+        "confidence": 0.33566666666666667,
+        "flagged": true,
+        "raw_line": "Green Valliay hospital"
+      },
+      {
+        "sample": "rx_05_clean",
+        "field": "items[3].frequency",
+        "expected": "1-1-1",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "4. Tab Aspirin 100 mg i-1-1 Before food for S days"
+      },
+      {
+        "sample": "rx_05_clean",
+        "field": "items[3].duration",
+        "expected": "5 days",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "4. Tab Aspirin 100 mg i-1-1 Before food for S days"
+      },
+      {
+        "sample": "rx_05_hard",
+        "field": "header.doctor_name",
+        "expected": "Dr. S. Rao",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_05_hard",
+        "field": "header.clinic_name",
+        "expected": "Green Valley Hospital",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_05_hard",
+        "field": "items[1].drug_name",
+        "expected": "Domperidone",
+        "got": "Domperidone 40 mg_",
+        "confidence": 0.89,
+        "flagged": true,
+        "raw_line": "2. Tab Domperidone 40 mg_ 1-0-0 With food for 30 days"
+      },
+      {
+        "sample": "rx_05_hard",
+        "field": "items[1].strength",
+        "expected": "40 mg",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "2. Tab Domperidone 40 mg_ 1-0-0 With food for 30 days"
+      },
+      {
+        "sample": "rx_05_hard",
+        "field": "extra_items[4].drug_name",
+        "expected": "",
+        "got": "oo",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "oo"
+      },
+      {
+        "sample": "rx_05_hard",
+        "field": "extra_items[4].timing",
+        "expected": "",
+        "got": "Before food",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "oo"
+      },
+      {
+        "sample": "rx_05_hard",
+        "field": "extra_items[5].drug_name",
+        "expected": "",
+        "got": "Tt",
+        "confidence": 0.28900000000000003,
+        "flagged": true,
+        "raw_line": "Tt"
+      },
+      {
+        "sample": "rx_05_mild",
+        "field": "header.doctor_name",
+        "expected": "Dr. S. Rao",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_05_mild",
+        "field": "header.clinic_name",
+        "expected": "Green Valley Hospital",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": ""
+      },
+      {
+        "sample": "rx_05_mild",
+        "field": "items[1].drug_name",
+        "expected": "Domperidone",
+        "got": "Domperidone 40 mg_",
+        "confidence": 0.8666666666666667,
+        "flagged": true,
+        "raw_line": "2. Tab Domperidone 40 mg_ 1-0-0 With food for 30 days"
+      },
+      {
+        "sample": "rx_05_mild",
+        "field": "items[1].strength",
+        "expected": "40 mg",
+        "got": "",
+        "confidence": 0.0,
+        "flagged": true,
+        "raw_line": "2. Tab Domperidone 40 mg_ 1-0-0 With food for 30 days"
+      }
+    ]
+  }
+}

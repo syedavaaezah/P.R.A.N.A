@@ -1,0 +1,39 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Comprehensive Metabolic Panel",
+    "lab_name": "Apollo Health Diagnostics",
+    "sample_date": "2022-07-24"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "Haematocrit",
+      "value": "41.7",
+      "unit": "%",
+      "ref_range": "36-50",
+      "flag": "normal"
+    },
+    {
+      "test_name": "HDL Cholesterol",
+      "value": "48.0",
+      "unit": "mg/dL",
+      "ref_range": "40-60",
+      "flag": "normal"
+    },
+    {
+      "test_name": "ESR",
+      "value": "7.1",
+      "unit": "mm/hr",
+      "ref_range": "0-20",
+      "flag": "normal"
+    },
+    {
+      "test_name": "T4",
+      "value": "10.3",
+      "unit": "ug/dL",
+      "ref_range": "4.5-12",
+      "flag": "normal"
+    }
+  ]
+}

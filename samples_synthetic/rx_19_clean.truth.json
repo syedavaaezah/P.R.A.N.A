@@ -1,0 +1,33 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-01-17",
+    "doctor_name": "Dr. S. Rao",
+    "clinic_name": "City Care Clinic"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Oral Rehydration Salts",
+        "strength": "5 g",
+        "form": "powder",
+        "frequency": "HS",
+        "duration": "2 weeks",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Folic Acid",
+        "strength": "50 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "2 weeks",
+        "timing": "With food"
+      }
+    }
+  ],
+  "lab_items": []
+}

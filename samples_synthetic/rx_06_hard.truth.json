@@ -1,0 +1,44 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-05-25",
+    "doctor_name": "Dr. Ananya Sharma",
+    "clinic_name": "Green Valley Hospital"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Serratiopeptidase",
+        "strength": "250 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "30 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Methylprednisolone",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "7 days",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Duloxetine",
+        "strength": "100 mg",
+        "form": "capsule",
+        "frequency": "1-0-0",
+        "duration": "30 days",
+        "timing": "Before food"
+      }
+    }
+  ],
+  "lab_items": []
+}

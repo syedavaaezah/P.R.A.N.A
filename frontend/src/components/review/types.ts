@@ -17,8 +17,9 @@ export interface OcrFieldValue {
   value: string;
   raw?: string | null;
   text?: string | null;
-  confidence: number;
+  confidence: number | null;
   flagged: boolean;
+  status?: 'extracted' | 'needs_review' | 'not_specified';
   suggestion?: string | null;
   box: NormalizedBox;
 }

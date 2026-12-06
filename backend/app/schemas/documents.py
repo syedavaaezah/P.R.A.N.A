@@ -58,8 +58,9 @@ class OcrFieldValue(BaseModel):
     value: str
     raw: str | None = None
     text: str | None = None
-    confidence: float
+    confidence: float | None
     flagged: bool
+    status: Literal["extracted", "needs_review", "not_specified"] = "extracted"
     suggestion: str | None = None
     box: NormalizedBox
 

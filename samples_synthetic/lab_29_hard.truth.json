@@ -1,0 +1,67 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Routine Biochemistry Report",
+    "lab_name": "Apollo Health Diagnostics",
+    "sample_date": "2023-04-21"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "Blood Urea",
+      "value": "43.5",
+      "unit": "mg/dL",
+      "ref_range": "15-40",
+      "flag": "high"
+    },
+    {
+      "test_name": "Platelet Count",
+      "value": "5.4",
+      "unit": "lakh/mcL",
+      "ref_range": "1.5-4.5",
+      "flag": "high"
+    },
+    {
+      "test_name": "Uric Acid",
+      "value": "5.9",
+      "unit": "mg/dL",
+      "ref_range": "3.5-7.2",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Vitamin B12",
+      "value": "106.3",
+      "unit": "pg/mL",
+      "ref_range": "200-900",
+      "flag": "low"
+    },
+    {
+      "test_name": "Total Bilirubin",
+      "value": "1.4",
+      "unit": "mg/dL",
+      "ref_range": "0.2-1.2",
+      "flag": "high"
+    },
+    {
+      "test_name": "Potassium",
+      "value": "5.4",
+      "unit": "mEq/L",
+      "ref_range": "3.5-5.1",
+      "flag": "high"
+    },
+    {
+      "test_name": "ESR",
+      "value": "16.3",
+      "unit": "mm/hr",
+      "ref_range": "0-20",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Vitamin D",
+      "value": "14.7",
+      "unit": "ng/mL",
+      "ref_range": "30-100",
+      "flag": "low"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Complete Health Checkup Report",
+    "lab_name": "Apollo Health Diagnostics",
+    "sample_date": "2023-02-17"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "RBC Count",
+      "value": "6.0",
+      "unit": "million/mcL",
+      "ref_range": "4-5.8",
+      "flag": "high"
+    },
+    {
+      "test_name": "Vitamin D",
+      "value": "79.6",
+      "unit": "ng/mL",
+      "ref_range": "30-100",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Post-Prandial Glucose",
+      "value": "86.9",
+      "unit": "mg/dL",
+      "ref_range": "70-140",
+      "flag": "normal"
+    },
+    {
+      "test_name": "LDL Cholesterol",
+      "value": "47.1",
+      "unit": "mg/dL",
+      "ref_range": "0-100",
+      "flag": "normal"
+    }
+  ]
+}

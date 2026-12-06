@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 
 import fitz
 import numpy as np
+import pytest
 from PIL import Image, ImageDraw, ImageFont
 
 from app.ocr.engine import OcrLine, PageOcrResult
@@ -168,8 +169,9 @@ def test_prescription_drug_matching_rules_and_continuation_lines() -> None:
     # Item 4: missing strength flagged & empty
     it4 = rx.items[3].fields
     assert it4["strength"].value == ""
-    assert it4["strength"].confidence == 0.0
+    assert it4["strength"].confidence is None
     assert it4["strength"].flagged is True
+    assert it4["strength"].status == "needs_review"
     assert it4["frequency"].value == "HS"
 
 
@@ -204,6 +206,128 @@ def test_prescription_table_headers_and_instructions_are_not_medicine_rows() -> 
     assert unknown["drug_name"].suggestion is None
 
 
+@pytest.mark.parametrize(
+    ("instruction", "expected"),
+    [
+        ("Twice daily", "1-0-1"),
+        ("Two times a day", "1-0-1"),
+        ("Once daily", "1-0-0"),
+        ("Once a day", "1-0-0"),
+        ("Three times daily", "1-1-1"),
+        ("Thrice daily", "1-1-1"),
+        ("At bedtime", "HS"),
+        ("As needed", "SOS"),
+    ],
+)
+def test_prescription_natural_frequency_normalisation(instruction: str, expected: str) -> None:
+    parsed = parse_prescription(
+        [
+            _page(
+                [
+                    _line("Rx", y=150),
+                    _line(f"Tab Metformin 500 mg {instruction}", y=200),
+                ]
+            )
+        ]
+    )
+
+    assert parsed.items[0].fields["frequency"].value == expected
+
+
+def test_prescription_duration_and_timing_normalisation() -> None:
+    parsed = parse_prescription(
+        [
+            _page(
+                [
+                    _line("Rx", y=150),
+                    _line("Tab Metformin 500 mg", y=200),
+                    _line("For 5 days", y=230),
+                    _line("Before breakfast", y=260),
+                ]
+            )
+        ]
+    )
+
+    fields = parsed.items[0].fields
+    assert fields["duration"].value == "5 days"
+    assert fields["timing"].value == "Before breakfast"
+
+
+def test_prescription_instructions_on_multiple_lines_stay_with_each_medicine() -> None:
+    parsed = parse_prescription(
+        [
+            _page(
+                [
+                    _line("Rx", y=150),
+                    _line("Tab Metformin 500 mg", y=200),
+                    _line("Take 1 tablet twice daily after food", y=230),
+                    _line("For 30 days", y=260),
+                    _line("Tab Atorvastatin 10 mg", y=310),
+                    _line("Once daily at bedtime", y=340),
+                    _line("For 5 days", y=370),
+                ]
+            )
+        ]
+    )
+
+    assert len(parsed.items) == 2
+    first, second = [item.fields for item in parsed.items]
+    assert first["drug_name"].value == "Metformin"
+    assert first["strength"].value == "500 mg"
+    assert first["frequency"].value == "1-0-1"
+    assert first["timing"].value == "After food"
+    assert first["duration"].value == "30 days"
+    assert second["drug_name"].value == "Atorvastatin"
+    assert second["frequency"].value == "1-0-0"
+    assert second["timing"].value == "Bedtime"
+    assert second["duration"].value == "5 days"
+
+
+def test_prescription_missing_optional_fields_are_not_specified() -> None:
+    parsed = parse_prescription(
+        [
+            _page(
+                [
+                    _line("Rx", y=150),
+                    _line("Tab Aspirin 500 mg", y=200),
+                ]
+            )
+        ]
+    )
+
+    fields = parsed.items[0].fields
+    for name in ("frequency", "duration", "timing"):
+        assert fields[name].value == ""
+        assert fields[name].confidence is None
+        assert fields[name].flagged is False
+        assert fields[name].status == "not_specified"
+        assert fields[name].to_api_dict()["confidence"] is None
+        assert fields[name].to_api_dict()["status"] == "not_specified"
+
+
+def test_unrecognised_instruction_text_is_flagged_instead_of_marked_absent() -> None:
+    parsed = parse_prescription(
+        [
+            _page(
+                [
+                    _line("Rx", y=150),
+                    _line("Tab Metformin 500 mg", y=200),
+                    _line("Every other day", y=230),
+                    _line("For several days", y=260),
+                    _line("After meals", y=290),
+                ]
+            )
+        ]
+    )
+
+    fields = parsed.items[0].fields
+    for name in ("frequency", "duration"):
+        assert fields[name].value == ""
+        assert fields[name].flagged is True
+        assert fields[name].status == "needs_review"
+    assert fields["timing"].value == "After food"
+
+
 def test_prescription_unknown_and_missing_fields_remain_flagged() -> None:
     parsed = parse_prescription(
         [
@@ -222,12 +346,17 @@ def test_prescription_unknown_and_missing_fields_remain_flagged() -> None:
     assert low_confidence["drug_name"].value == "Unlistedcompound"
     assert low_confidence["drug_name"].flagged is True
     assert low_confidence["drug_name"].confidence < 0.8
-    assert low_confidence["frequency"].value == ""
-    assert low_confidence["frequency"].flagged is True
+    assert low_confidence["drug_name"].status == "needs_review"
+    missing_frequency = low_confidence["frequency"]
+    assert missing_frequency.value == ""
+    assert missing_frequency.flagged is False
+    assert missing_frequency.confidence is None
+    assert missing_frequency.status == "not_specified"
     missing_strength = parsed.items[1].fields["strength"]
     assert missing_strength.value == ""
-    assert missing_strength.confidence == 0.0
+    assert missing_strength.confidence is None
     assert missing_strength.flagged is True
+    assert missing_strength.status == "needs_review"
 
 
 def test_prescription_table_columns_keep_notes_out_of_medicine_and_fields() -> None:

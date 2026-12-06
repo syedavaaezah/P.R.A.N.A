@@ -1,0 +1,55 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2025-08-19",
+    "doctor_name": "Dr. Vikram Mehta",
+    "clinic_name": "Metro Care Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ivabradine",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "1-0-1",
+        "duration": "2 weeks",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Acyclovir",
+        "strength": "100 mg",
+        "form": "tablet",
+        "frequency": "BD",
+        "duration": "5 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Pregabalin",
+        "strength": "100 mg",
+        "form": "capsule",
+        "frequency": "1-1-1",
+        "duration": "7 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Duloxetine",
+        "strength": "20 mg",
+        "form": "capsule",
+        "frequency": "1-0-0",
+        "duration": "7 days",
+        "timing": "Bedtime"
+      }
+    }
+  ],
+  "lab_items": []
+}

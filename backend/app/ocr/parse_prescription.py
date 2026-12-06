@@ -55,19 +55,35 @@ _STRENGTH_RE = re.compile(
 _FREQ_DASH_RE = re.compile(r"\b([0-3])\s?[-–—]\s?([0-3])\s?[-–—]\s?([0-3])(?:\s?[-–—]\s?([0-3]))?\b")
 _FREQ_CODE_RE = re.compile(r"\b(OD|QD|BD|BID|TDS|TID|QID|HS|SOS|PRN|STAT)\b", re.IGNORECASE)
 _FREQ_PHRASE_RE = re.compile(
-    r"\b(once\s+(?:daily|a\s+day)|twice\s+(?:daily|a\s+day)|thrice\s+(?:daily|a\s+day)|"
-    r"four\s+times\s+(?:daily|a\s+day)|(?:1|one)\s+tab(?:let)?\s+thrice|at\s+bedtime|as\s+needed|if\s+needed)\b",
+    r"\b(once\s+(?:daily|a\s+day|per\s+day)|one\s+(?:daily|a\s+day|per\s+day)|"
+    r"twice\s+(?:daily|a\s+day|per\s+day)|two\s+times\s+(?:daily|a\s+day|per\s+day)|"
+    r"thrice\s+(?:daily|a\s+day|per\s+day)|three\s+times\s+(?:daily|a\s+day|per\s+day)|"
+    r"four\s+times\s+(?:daily|a\s+day|per\s+day)|(?:1|one)\s+tab(?:let)?\s+thrice|"
+    r"at\s+bedtime|as\s+needed|if\s+needed)\b",
+    re.IGNORECASE,
+)
+_FREQ_UNPARSED_HINT_RE = re.compile(
+    r"\b(?:daily|every\s+(?:other\s+day|day|\d+\s*hours?)|"
+    r"(?:once|twice|thrice|one|two|three)\s+times?(?:\s+(?:a\s+day|per\s+day|weekly))?)\b",
     re.IGNORECASE,
 )
 _DURATION_RE = re.compile(
     r"(?:(?:x|for)\s*)?\b(\d+)\s*(days?|d|weeks?|wks?|months?|mos?)\b",
     re.IGNORECASE,
 )
+_DURATION_UNPARSED_HINT_RE = re.compile(
+    r"\b(?:for|x)\s+\w+(?:\s+\w+)?\s+(?:days?|weeks?|months?)\b",
+    re.IGNORECASE,
+)
 _TIMING_CANDIDATES = (
     ("Before food", "before food"),
+    ("Before food", "before meals"),
     ("After food", "after food"),
+    ("After food", "after meals"),
     ("With food", "with food"),
+    ("With food", "with meals"),
     ("Empty stomach", "empty stomach"),
+    ("Before breakfast", "before breakfast"),
     ("Bedtime", "bedtime"),
     ("Morning", "morning"),
     ("Night", "night"),
@@ -84,7 +100,12 @@ _INSTRUCTION_START_RE = re.compile(
 )
 _TIMING_RE = re.compile(
     r"\b(?:before\s+food|after\s+food|with\s+food|empty\s+stomach|at\s+bedtime|bedtime|"
-    r"morning|night)\b",
+    r"before\s+breakfast|morning|night)\b",
+    re.IGNORECASE,
+)
+_TIMING_UNPARSED_HINT_RE = re.compile(
+    r"\b(?:before|after|with|without)\s+(?:food|meals?|breakfast|lunch|dinner|sleep)\b|"
+    r"\bempty\s+stomach\b",
     re.IGNORECASE,
 )
 _TABLE_LABELS = {
@@ -347,37 +368,37 @@ def _extract_timing(text: str, *, fuzzy_threshold: float = 85.0) -> str:
     return best_label
 
 
-def _extract_frequency(text: str) -> tuple[str, str | None, float]:
+def _extract_frequency(text: str) -> tuple[str, str | None, float, str]:
     m_dash = _FREQ_DASH_RE.search(text)
     if m_dash:
         parts = [p for p in m_dash.groups() if p is not None]
         code = "-".join(parts)
-        return code, _DASH_FREQ_TO_TEXT.get(code), 1.0
+        return code, _DASH_FREQ_TO_TEXT.get(code), 1.0, m_dash.group(0)
 
     m_code = _FREQ_CODE_RE.search(text)
     if m_code:
         code = m_code.group(1).upper()
-        return code, _FREQ_CODE_TO_TEXT.get(code), 1.0
+        return code, _FREQ_CODE_TO_TEXT.get(code), 1.0, m_code.group(0)
 
     m_phrase = _FREQ_PHRASE_RE.search(text)
     if m_phrase:
         phrase = re.sub(r"\s+", " ", m_phrase.group(1).strip())
         low = phrase.lower()
-        if "once" in low:
-            return "OD", "Once daily", 0.9
-        if "twice" in low:
-            return "BD", "Twice daily", 0.9
-        if "thrice" in low:
-            return "TDS", "Thrice daily", 0.9
+        if "once" in low or re.match(r"one\s+(?:daily|a\s+day)", low):
+            return "1-0-0", _DASH_FREQ_TO_TEXT["1-0-0"], 0.9, m_phrase.group(1)
+        if "twice" in low or "two times" in low:
+            return "1-0-1", _DASH_FREQ_TO_TEXT["1-0-1"], 0.9, m_phrase.group(1)
+        if "thrice" in low or "three times" in low:
+            return "1-1-1", _DASH_FREQ_TO_TEXT["1-1-1"], 0.9, m_phrase.group(1)
         if "four times" in low:
-            return "QID", "Four times daily", 0.9
+            return "1-1-1-1", _DASH_FREQ_TO_TEXT["1-1-1-1"], 0.9, m_phrase.group(1)
         if "bedtime" in low:
-            return "HS", "At bedtime", 0.9
+            return "HS", "At bedtime", 0.9, m_phrase.group(1)
         if "needed" in low:
-            return "SOS", "If needed", 0.9
-        return phrase, phrase.capitalize(), 0.85
+            return "SOS", "If needed", 0.9, m_phrase.group(1)
+        return phrase, phrase.capitalize(), 0.85, m_phrase.group(1)
 
-    return "", None, 0.0
+    return "", None, 0.0, ""
 
 
 def _normalise_duration(raw_match: re.Match[str]) -> str:
@@ -400,8 +421,11 @@ def _extract_drug_candidate_text(body: str) -> str:
         _FREQ_DASH_RE,
         _FREQ_CODE_RE,
         _FREQ_PHRASE_RE,
+        _FREQ_UNPARSED_HINT_RE,
         _DURATION_RE,
+        _DURATION_UNPARSED_HINT_RE,
         _TIMING_RE,
+        _TIMING_UNPARSED_HINT_RE,
     ):
         m = regex.search(body)
         if m:
@@ -465,7 +489,17 @@ def _line_body(text: str) -> str:
 def _has_medicine_details(text: str) -> bool:
     return any(
         regex.search(text)
-        for regex in (_STRENGTH_RE, _FREQ_DASH_RE, _FREQ_CODE_RE, _DURATION_RE, _TIMING_RE)
+        for regex in (
+            _STRENGTH_RE,
+            _FREQ_DASH_RE,
+            _FREQ_CODE_RE,
+            _FREQ_PHRASE_RE,
+            _FREQ_UNPARSED_HINT_RE,
+            _DURATION_RE,
+            _DURATION_UNPARSED_HINT_RE,
+            _TIMING_RE,
+            _TIMING_UNPARSED_HINT_RE,
+        )
     )
 
 
@@ -565,10 +599,7 @@ def parse_prescription(
         if header_columns is not None:
             active_columns = header_columns
             continue
-        if _is_non_medicine_line(ln.text) and not any(
-            regex.search(ln.text)
-            for regex in (_STRENGTH_RE, _FREQ_DASH_RE, _FREQ_CODE_RE, _DURATION_RE)
-        ):
+        if _is_non_medicine_line(ln.text) and not _has_medicine_details(ln.text):
             active_columns = None
             continue
         if active_columns is not None:
@@ -612,35 +643,41 @@ def parse_prescription(
             continue
 
         combined_lines = [ln]
-        # Attach at most one continuation line directly below if indented or lacking bullet/prefix
-        if i + 1 < len(raw_pairs):
-            next_ln, next_page = raw_pairs[i + 1]
-            if (
-                next_page.page_number == page_res.page_number
-                and not _is_non_medicine_line(next_ln.text)
-            ):
-                next_is_med, _, _ = _looks_like_medicine_line(
-                    next_ln,
-                    after_rx=seen_rx,
-                    drug_dict=active_dict,
-                    table_cells=(
-                        _split_table_columns(next_ln, table_context_by_index[i + 1])
-                        if i + 1 in table_context_by_index
-                        else None
-                    ),
-                )
-                is_indented = next_ln.left > ln.left + 15.0
-                lacks_bullet = not _NUMBERED_LINE_RE.match(next_ln.text) and not _MED_PREFIX_LINE_RE.match(next_ln.text)
-                has_med_detail = bool(
-                    _STRENGTH_RE.search(next_ln.text)
-                    or _FREQ_DASH_RE.search(next_ln.text)
-                    or _FREQ_CODE_RE.search(next_ln.text)
-                    or _DURATION_RE.search(next_ln.text)
-                    or _extract_timing(next_ln.text)
-                )
-                if (not next_is_med) and (is_indented or (lacks_bullet and has_med_detail)):
-                    combined_lines.append(next_ln)
-                    i += 1
+        next_index = i + 1
+        while next_index < len(raw_pairs):
+            next_ln, next_page = raw_pairs[next_index]
+            if next_page.page_number != page_res.page_number or _RX_MARKER_RE.match(next_ln.text):
+                break
+
+            next_table_cells = (
+                _split_table_columns(next_ln, table_context_by_index[next_index])
+                if next_index in table_context_by_index
+                else None
+            )
+            next_is_med, _, _ = _looks_like_medicine_line(
+                next_ln,
+                after_rx=seen_rx,
+                drug_dict=active_dict,
+                table_cells=next_table_cells,
+            )
+            if next_is_med:
+                break
+
+            has_med_detail = _has_medicine_details(next_ln.text) or bool(_extract_timing(next_ln.text))
+            explicit_dose_instruction = bool(
+                re.match(r"^\s*(?:take|use|apply|continue|stop|avoid)\b", next_ln.text, re.IGNORECASE)
+            ) and has_med_detail
+            if _is_non_medicine_line(next_ln.text) and not explicit_dose_instruction:
+                break
+
+            is_indented = next_ln.left > ln.left + 15.0
+            lacks_bullet = not _NUMBERED_LINE_RE.match(next_ln.text) and not _MED_PREFIX_LINE_RE.match(next_ln.text)
+            if has_med_detail or (len(combined_lines) == 1 and is_indented and lacks_bullet):
+                combined_lines.append(next_ln)
+                i = next_index
+                next_index += 1
+                continue
+            break
 
         combined_text = " ".join(l.text for l in combined_lines)
         combined_words = [w for l in combined_lines for w in l.words]
@@ -746,16 +783,23 @@ def parse_prescription(
 
         # Frequency
         frequency_source = field_sources.get("frequency", body)
-        freq_val, freq_text, freq_pf = _extract_frequency(frequency_source)
+        freq_val, freq_text, freq_pf, freq_raw = _extract_frequency(frequency_source)
         if not freq_val and table_cells is not None:
             frequency_source = body
-            freq_val, freq_text, freq_pf = _extract_frequency(frequency_source)
+            freq_val, freq_text, freq_pf, freq_raw = _extract_frequency(frequency_source)
         frequency_word_source = (
             table_cells.get("frequency", ("", []))[1]
             if table_cells is not None and frequency_source != body
             else combined_words
         )
-        freq_words = _words_matching_substring(frequency_word_source, freq_val) if freq_val else []
+        freq_hint = _FREQ_UNPARSED_HINT_RE.search(frequency_source) if not freq_val else None
+        freq_words = (
+            _words_matching_substring(frequency_word_source, freq_raw)
+            if freq_val
+            else _words_matching_substring(frequency_word_source, freq_hint.group(0))
+            if freq_hint
+            else []
+        )
         freq_field = score_and_flag_field(
             value=freq_val,
             words=freq_words,
@@ -779,7 +823,14 @@ def parse_prescription(
             if table_cells is not None and duration_source != body
             else combined_words
         )
-        dur_words = _words_matching_substring(duration_word_source, m_dur.group(0)) if m_dur else []
+        duration_hint = _DURATION_UNPARSED_HINT_RE.search(duration_source) if m_dur is None else None
+        dur_words = (
+            _words_matching_substring(duration_word_source, m_dur.group(0))
+            if m_dur
+            else _words_matching_substring(duration_word_source, duration_hint.group(0))
+            if duration_hint
+            else []
+        )
         dur_field = score_and_flag_field(
             value=dur_val,
             words=dur_words,
@@ -801,7 +852,14 @@ def parse_prescription(
             if table_cells is not None and timing_source != body
             else combined_words
         )
-        timing_words = _words_matching_substring(timing_word_source, timing_val) if timing_val else []
+        timing_hint = _TIMING_UNPARSED_HINT_RE.search(timing_source) if not timing_val else None
+        timing_words = (
+            _words_matching_substring(timing_word_source, timing_val)
+            if timing_val
+            else _words_matching_substring(timing_word_source, timing_hint.group(0))
+            if timing_hint
+            else []
+        )
         timing_field = score_and_flag_field(
             value=timing_val,
             words=timing_words,

@@ -1,0 +1,44 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2024-05-18",
+    "doctor_name": "Dr. S. Rao",
+    "clinic_name": "Lotus Health Clinic"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ambroxol",
+        "strength": "15 ml",
+        "form": "syrup",
+        "frequency": "OD",
+        "duration": "30 days",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Serratiopeptidase",
+        "strength": "100 mg",
+        "form": "tablet",
+        "frequency": "0-0-1",
+        "duration": "7 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Prazosin",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "0-0-1",
+        "duration": "2 weeks",
+        "timing": "Before food"
+      }
+    }
+  ],
+  "lab_items": []
+}

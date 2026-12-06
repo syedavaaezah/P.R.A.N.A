@@ -30,7 +30,10 @@ export const FieldWithConfidence: React.FC<FieldWithConfidenceProps> = ({
   onKeepMine,
 }) => {
   const isFlagged = field.flagged;
-  const pct = Math.round(field.confidence * 100);
+  const isNotSpecified =
+    field.status === 'not_specified' ||
+    (!field.value.trim() && field.confidence == null && !field.flagged);
+  const pct = field.confidence == null ? null : Math.round(field.confidence * 100);
   const showSuggestion =
     Boolean(field.suggestion) &&
     field.suggestion!.trim().toLowerCase() !== field.value.trim().toLowerCase();
@@ -40,7 +43,9 @@ export const FieldWithConfidence: React.FC<FieldWithConfidenceProps> = ({
       className={`rounded-lg border p-2.5 transition-colors ${
         isFlagged
           ? 'border-warning bg-warning-soft'
-          : 'border-border bg-surface'
+          : isNotSpecified
+            ? 'border-border bg-bg'
+            : 'border-border bg-surface'
       } ${isActive ? 'ring-2 ring-primary' : ''}`}
     >
       <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -50,7 +55,7 @@ export const FieldWithConfidence: React.FC<FieldWithConfidenceProps> = ({
         >
           <span
             className={`inline-block h-2 w-2 rounded-full ${
-              isFlagged ? 'bg-warning' : 'bg-success'
+              isFlagged ? 'bg-warning' : isNotSpecified ? 'bg-muted' : 'bg-success'
             }`}
             aria-hidden="true"
           />
@@ -65,10 +70,12 @@ export const FieldWithConfidence: React.FC<FieldWithConfidenceProps> = ({
             <AlertTriangle className="h-3 w-3" aria-hidden="true" />
             Check this
           </span>
+        ) : isNotSpecified ? (
+          <span className="text-[11px] text-muted">Not specified</span>
         ) : (
           <span className="inline-flex items-center gap-1 text-[11px] text-muted">
             <CheckCircle2 className="h-3 w-3 text-success" aria-hidden="true" />
-            {pct}%
+            {pct == null ? 'N/A' : `${pct}%`}
           </span>
         )}
       </div>

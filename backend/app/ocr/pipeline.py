@@ -48,7 +48,13 @@ class OcrPipelineResult:
     def to_api_detail_dict(self, document_id: str) -> dict[str, Any]:
         """Serialize strictly to `GET /api/documents/{id}` contract (04_API.md)."""
         empty_box: dict[str, Any] = {}
-        empty_field = {"value": "", "confidence": 0.0, "flagged": False, "box": empty_box}
+        empty_field = {
+            "value": "",
+            "confidence": None,
+            "flagged": False,
+            "status": "not_specified",
+            "box": empty_box,
+        }
 
         header_dict = {
             "record_date": self.header.get("record_date", ParsedField()).to_api_dict()
@@ -105,14 +111,14 @@ class OcrPipelineResult:
         }
 
 
-def _empty_header(*, handwriting: bool = False) -> dict[str, ParsedField]:
+def _empty_header() -> dict[str, ParsedField]:
     return {
-        "record_date": ParsedField(value="", confidence=0.0, flagged=handwriting),
-        "doctor_name": ParsedField(value="", confidence=0.0, flagged=handwriting),
-        "clinic_name": ParsedField(value="", confidence=0.0, flagged=handwriting),
-        "report_name": ParsedField(value="", confidence=0.0, flagged=handwriting),
-        "lab_name": ParsedField(value="", confidence=0.0, flagged=handwriting),
-        "sample_date": ParsedField(value="", confidence=0.0, flagged=handwriting),
+        "record_date": ParsedField(),
+        "doctor_name": ParsedField(),
+        "clinic_name": ParsedField(),
+        "report_name": ParsedField(),
+        "lab_name": ParsedField(),
+        "sample_date": ParsedField(),
     }
 
 
@@ -266,7 +272,7 @@ def _build_structured_result(
             ocr_method=ocr_method,
             is_handwritten=is_handwritten,
             engine_version=engine_version,
-            header=_empty_header(handwriting=is_handwritten),
+            header=_empty_header(),
             warnings=warnings,
             failure_reason="We couldn't read this document. Try brighter lighting, flatten the page, or enter it manually.",
             failure_code="LOW_CONFIDENCE_OR_EMPTY",
@@ -280,7 +286,7 @@ def _build_structured_result(
 
     cls_res = classify_document(all_lines, requested_doc_type=requested_doc_type)
 
-    header = _empty_header(handwriting=is_handwritten)
+    header = _empty_header()
     items: list[ParsedPrescriptionItem] = []
     lab_items: list[ParsedLabItem] = []
 

@@ -40,33 +40,34 @@ export interface ReviewPageProps {
 function makeBlankField(flagged = false): OcrFieldValue {
   return {
     value: '',
-    confidence: 1.0,
+    confidence: null,
     flagged,
+    status: flagged ? 'needs_review' : 'not_specified',
     box: {},
   };
 }
 
-function makeBlankPrescriptionItem(flagged = false): OcrPrescriptionItem {
+function makeBlankPrescriptionItem(): OcrPrescriptionItem {
   return {
     item_id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     kind: 'prescription_item',
     fields: {
-      drug_name: makeBlankField(flagged),
-      strength: makeBlankField(flagged),
-      frequency: makeBlankField(flagged),
-      duration: makeBlankField(flagged),
-      timing: makeBlankField(flagged),
+      drug_name: makeBlankField(true),
+      strength: makeBlankField(true),
+      frequency: makeBlankField(),
+      duration: makeBlankField(),
+      timing: makeBlankField(),
     },
   };
 }
 
-function makeBlankLabItem(flagged = false): OcrLabItem {
+function makeBlankLabItem(): OcrLabItem {
   return {
     item_id: `manual-lab-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    test_name: makeBlankField(flagged),
-    value: makeBlankField(flagged),
-    unit: makeBlankField(flagged),
-    ref_range: makeBlankField(flagged),
+    test_name: makeBlankField(true),
+    value: makeBlankField(true),
+    unit: makeBlankField(),
+    ref_range: makeBlankField(),
     flag: 'unknown',
   };
 }
@@ -220,6 +221,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       const target = items[idx];
       if (!target) return prev;
       const curField = target.fields[fieldName];
+      const flagged = opts?.clearFlag && !prev.is_handwritten ? false : curField.flagged;
       items[idx] = {
         ...target,
         fields: {
@@ -227,8 +229,14 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
           [fieldName]: {
             ...curField,
             value: nextValue,
+            confidence: nextValue.trim() ? curField.confidence : null,
             text: opts?.text !== undefined ? opts.text : curField.text,
-            flagged: opts?.clearFlag && !prev.is_handwritten ? false : curField.flagged,
+            flagged,
+            status: flagged
+              ? 'needs_review'
+              : nextValue.trim()
+                ? 'extracted'
+                : 'not_specified',
             suggestion: opts?.clearFlag ? null : curField.suggestion,
           },
         },
@@ -249,7 +257,16 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       if (!row) return prev;
       lab_items[idx] = {
         ...row,
-        [col]: { ...row[col], value: nextValue },
+        [col]: {
+          ...row[col],
+          value: nextValue,
+          confidence: nextValue.trim() ? row[col].confidence : null,
+          status: row[col].flagged
+            ? 'needs_review'
+            : nextValue.trim()
+              ? 'extracted'
+              : 'not_specified',
+        },
       };
       return { ...prev, lab_items };
     });
@@ -271,13 +288,13 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       if (prev.doc_type === 'lab_report') {
         return {
           ...prev,
-          lab_items: [...prev.lab_items, makeBlankLabItem(prev.is_handwritten)],
+          lab_items: [...prev.lab_items, makeBlankLabItem()],
         };
       }
       return {
         ...prev,
         doc_type: prev.doc_type === 'unknown' ? 'prescription' : prev.doc_type,
-        items: [...prev.items, makeBlankPrescriptionItem(prev.is_handwritten)],
+        items: [...prev.items, makeBlankPrescriptionItem()],
       };
     });
   };
@@ -295,7 +312,7 @@ export const ReviewPage: React.FC<ReviewPageProps> = ({
       const nextDoc: DocumentDetailResponse = await res.json();
       const targetType: DocType = nextDoc.doc_type === 'lab_report' ? 'lab_report' : 'prescription';
       if (targetType === 'prescription' && nextDoc.items.length === 0) {
-        nextDoc.items = [makeBlankPrescriptionItem(false)];
+        nextDoc.items = [makeBlankPrescriptionItem()];
       }
       nextDoc.doc_type = targetType;
       setDoc(nextDoc);

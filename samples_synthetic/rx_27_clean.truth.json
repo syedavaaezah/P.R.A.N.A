@@ -1,0 +1,33 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2026-01-27",
+    "doctor_name": "Dr. S. Rao",
+    "clinic_name": "Lotus Health Clinic"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ispaghula Husk",
+        "strength": "10 g",
+        "form": "powder",
+        "frequency": "1-0-0",
+        "duration": "7 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Etoricoxib",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "5 days",
+        "timing": "Before food"
+      }
+    }
+  ],
+  "lab_items": []
+}

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 from rapidfuzz import fuzz
 
@@ -13,6 +13,7 @@ from app.ocr.engine import OcrLine, PageOcrResult, map_words_to_original_box
 from app.ocr.schema import WordRecord
 
 HANDWRITING_MAX_CONFIDENCE = 0.79
+FieldStatus = Literal["extracted", "needs_review", "not_specified"]
 
 # Data-minimisation filters (05_OCR.md §4a): exclude PII/billing/ads before parsing
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
@@ -52,8 +53,9 @@ class ParsedField:
     value: str = ""
     raw: str | None = None
     text: str | None = None
-    confidence: float = 0.0
+    confidence: float | None = None
     flagged: bool = False
+    status: FieldStatus = "not_specified"
     suggestion: str | None = None
     top3_suggestions: list[str] = field(default_factory=list)
     box: dict[str, Any] = field(default_factory=dict)
@@ -62,8 +64,9 @@ class ParsedField:
     def to_api_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "value": self.value,
-            "confidence": round(self.confidence, 4),
+            "confidence": round(self.confidence, 4) if self.confidence is not None else None,
             "flagged": self.flagged,
+            "status": self.status,
             "box": self.box,
         }
         if self.raw is not None:
@@ -110,8 +113,9 @@ def score_and_flag_field(
     """Compute field confidence and apply PRANA flagging rules (05_OCR.md §3, §10.4)."""
     threshold = flag_threshold if flag_threshold is not None else get_flag_threshold()
 
-    if not value.strip() and not words:
-        conf = 0.0
+    missing = not value.strip()
+    if missing and not words:
+        conf = None
     else:
         ocr_conf = compute_ocr_conf(words) if words else 0.0
         conf = ocr_conf * parse_factor
@@ -122,13 +126,16 @@ def score_and_flag_field(
         conf = max(0.0, min(1.0, conf))
 
     flagged = (
-        handwriting
-        or (conf < threshold)
-        or (required and not value.strip())
+        (handwriting and not missing)
+        or (conf is not None and conf < threshold)
+        or (required and missing)
         or sanity_failed
         or flag_disagreement
         or drug_unmatched
         or ambiguous_date
+    )
+    field_status: FieldStatus = (
+        "needs_review" if flagged else ("extracted" if not missing else "not_specified")
     )
 
     box: dict[str, Any] = {}
@@ -147,6 +154,7 @@ def score_and_flag_field(
         text=text,
         confidence=conf,
         flagged=flagged,
+        status=field_status,
         suggestion=suggestion,
         top3_suggestions=list(top3_suggestions or []),
         box=box,

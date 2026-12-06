@@ -180,6 +180,7 @@ def test_end_to_end_printed_upload_review_confirm_original_and_delete(
     assert djson["doc_type"] == "prescription"
     assert len(djson["items"]) >= 1
     assert djson["items"][0]["fields"]["drug_name"]["value"] == "Metformin"
+    assert djson["items"][0]["fields"]["frequency"]["status"] == "extracted"
 
     # Original file endpoint decrypts PNG with Cache-Control: no-store
     file_res = client.get(f"/api/documents/{doc_id}/file", headers=headers1)
@@ -189,10 +190,18 @@ def test_end_to_end_printed_upload_review_confirm_original_and_delete(
     assert file_res.content.startswith(b"\x89PNG")
 
     # Confirm reviewed record -> creates confirmed records + reminder_defaults
+    confirm_payload = djson
+    for optional_field in ("duration", "timing"):
+        confirm_payload["items"][0]["fields"][optional_field].update(
+            value="",
+            confidence=None,
+            flagged=False,
+            status="not_specified",
+        )
     confirm_res = client.put(
         f"/api/documents/{doc_id}/confirm",
         headers=headers1,
-        json=djson,
+        json=confirm_payload,
     )
     assert confirm_res.status_code == 200
     cjson = confirm_res.json()

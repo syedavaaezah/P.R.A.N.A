@@ -1,0 +1,44 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2025-10-25",
+    "doctor_name": "Dr. Vikram Mehta",
+    "clinic_name": "Aarogya Nursing Home"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ketorolac",
+        "strength": "50 mg",
+        "form": "tablet",
+        "frequency": "1-0-1",
+        "duration": "30 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ketoconazole",
+        "strength": "1%",
+        "form": "cream",
+        "frequency": "1-0-0",
+        "duration": "5 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Oxcarbazepine",
+        "strength": "40 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "30 days",
+        "timing": "After food"
+      }
+    }
+  ],
+  "lab_items": []
+}

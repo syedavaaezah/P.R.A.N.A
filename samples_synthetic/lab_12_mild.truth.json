@@ -1,0 +1,53 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Complete Health Checkup Report",
+    "lab_name": "Metro Diagnostics Laboratory",
+    "sample_date": "2025-01-14"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "Alkaline Phosphatase",
+      "value": "178.4",
+      "unit": "U/L",
+      "ref_range": "44-147",
+      "flag": "high"
+    },
+    {
+      "test_name": "Triglycerides",
+      "value": "92.4",
+      "unit": "mg/dL",
+      "ref_range": "0-150",
+      "flag": "normal"
+    },
+    {
+      "test_name": "ALT (SGPT)",
+      "value": "36.0",
+      "unit": "U/L",
+      "ref_range": "7-56",
+      "flag": "normal"
+    },
+    {
+      "test_name": "HbA1c",
+      "value": "3.7",
+      "unit": "%",
+      "ref_range": "4-5.6",
+      "flag": "low"
+    },
+    {
+      "test_name": "Uric Acid",
+      "value": "5.2",
+      "unit": "mg/dL",
+      "ref_range": "3.5-7.2",
+      "flag": "normal"
+    },
+    {
+      "test_name": "RBC Count",
+      "value": "4.6",
+      "unit": "million/mcL",
+      "ref_range": "4-5.8",
+      "flag": "normal"
+    }
+  ]
+}

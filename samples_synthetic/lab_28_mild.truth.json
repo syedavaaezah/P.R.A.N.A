@@ -1,0 +1,60 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Routine Biochemistry Report",
+    "lab_name": "Metro Diagnostics Laboratory",
+    "sample_date": "2023-09-25"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "Triglycerides",
+      "value": "113.6",
+      "unit": "mg/dL",
+      "ref_range": "0-150",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Vitamin D",
+      "value": "38.8",
+      "unit": "ng/mL",
+      "ref_range": "30-100",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Alkaline Phosphatase",
+      "value": "70.0",
+      "unit": "U/L",
+      "ref_range": "44-147",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Total Bilirubin",
+      "value": "0.6",
+      "unit": "mg/dL",
+      "ref_range": "0.2-1.2",
+      "flag": "normal"
+    },
+    {
+      "test_name": "ALT (SGPT)",
+      "value": "28.1",
+      "unit": "U/L",
+      "ref_range": "7-56",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Calcium",
+      "value": "9.4",
+      "unit": "mg/dL",
+      "ref_range": "8.5-10.5",
+      "flag": "normal"
+    },
+    {
+      "test_name": "HDL Cholesterol",
+      "value": "35.4",
+      "unit": "mg/dL",
+      "ref_range": "40-60",
+      "flag": "low"
+    }
+  ]
+}

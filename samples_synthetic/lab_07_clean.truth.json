@@ -1,0 +1,67 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Diabetes & Lipid Profile",
+    "lab_name": "Central Pathology Centre",
+    "sample_date": "2025-04-26"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "Creatinine",
+      "value": "1.6",
+      "unit": "mg/dL",
+      "ref_range": "0.6-1.3",
+      "flag": "high"
+    },
+    {
+      "test_name": "T4",
+      "value": "3.4",
+      "unit": "ug/dL",
+      "ref_range": "4.5-12",
+      "flag": "low"
+    },
+    {
+      "test_name": "RBC Count",
+      "value": "4.6",
+      "unit": "million/mcL",
+      "ref_range": "4-5.8",
+      "flag": "normal"
+    },
+    {
+      "test_name": "AST (SGOT)",
+      "value": "47.8",
+      "unit": "U/L",
+      "ref_range": "10-40",
+      "flag": "high"
+    },
+    {
+      "test_name": "T3",
+      "value": "240.5",
+      "unit": "ng/dL",
+      "ref_range": "80-200",
+      "flag": "high"
+    },
+    {
+      "test_name": "Post-Prandial Glucose",
+      "value": "63.6",
+      "unit": "mg/dL",
+      "ref_range": "70-140",
+      "flag": "low"
+    },
+    {
+      "test_name": "Sodium",
+      "value": "136.7",
+      "unit": "mEq/L",
+      "ref_range": "135-145",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Total Bilirubin",
+      "value": "0.9",
+      "unit": "mg/dL",
+      "ref_range": "0.2-1.2",
+      "flag": "normal"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2025-01-28",
+    "doctor_name": "Dr. Ananya Sharma",
+    "clinic_name": "Lotus Health Clinic"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Clindamycin",
+        "strength": "40 mg",
+        "form": "capsule",
+        "frequency": "1-1-1",
+        "duration": "15 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Potassium Chloride",
+        "strength": "10 ml",
+        "form": "syrup",
+        "frequency": "1-1-1",
+        "duration": "7 days",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Fusidic Acid",
+        "strength": "1%",
+        "form": "cream",
+        "frequency": "TDS",
+        "duration": "10 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ketorolac",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "OD",
+        "duration": "10 days",
+        "timing": "Bedtime"
+      }
+    }
+  ],
+  "lab_items": []
+}

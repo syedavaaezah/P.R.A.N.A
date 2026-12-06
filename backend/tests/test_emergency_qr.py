@@ -1,14 +1,17 @@
 """Comprehensive tests for QR-based emergency access (Rules 3, 4, 5, 11, rotation, rate limits)."""
 
 import base64
+import hashlib
 from datetime import UTC, datetime
 
 import pytest
+from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.config import DEFAULT_DEV_JWT_SECRET
 from app.models import AuditLog, QrToken, User
 from app.security import (
     PublicFailureBlocker,
@@ -112,6 +115,31 @@ def test_qr_issuance_encrypted_storage_redownload_and_idempotency(
         events = list(db.scalars(select(AuditLog.event_type)))
         assert "qr_generated" in events
         assert "qr_downloaded" in events
+
+
+def test_qr_created_with_legacy_development_key_remains_retrievable(
+    api_client: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, SessionMaker = api_client
+    headers = _register_and_login(
+        client, email="legacy-qr@example.com", full_name="Legacy QR User"
+    )
+    created = client.post("/api/emergency/qr", headers=headers).json()
+    raw_token = _extract_token_from_url(created["url"])
+    legacy_key = base64.urlsafe_b64encode(
+        hashlib.sha256(DEFAULT_DEV_JWT_SECRET.encode("utf-8")).digest()
+    )
+
+    with SessionMaker() as db:
+        qr = db.scalar(select(QrToken).where(QrToken.is_active.is_(True)))
+        assert qr is not None
+        qr.token_encrypted = Fernet(legacy_key).encrypt(raw_token.encode("utf-8")).decode("ascii")
+        db.commit()
+
+    retrieved = client.get("/api/emergency/qr", headers=headers)
+    assert retrieved.status_code == 200
+    assert retrieved.json()["url"] == created["url"]
+    assert client.get(f"/api/public/emergency/{raw_token}").status_code == 200
 
 
 def test_public_emergency_rules_3_4_11_and_preview_parity(

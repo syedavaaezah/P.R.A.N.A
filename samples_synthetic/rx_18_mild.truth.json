@@ -1,0 +1,33 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-01-21",
+    "doctor_name": "Dr. Ananya Sharma",
+    "clinic_name": "Green Valley Hospital"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Metoprolol",
+        "strength": "500 mg",
+        "form": "tablet",
+        "frequency": "BD",
+        "duration": "7 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Calcium Carbonate",
+        "strength": "250 mg",
+        "form": "tablet",
+        "frequency": "BD",
+        "duration": "15 days",
+        "timing": "With food"
+      }
+    }
+  ],
+  "lab_items": []
+}

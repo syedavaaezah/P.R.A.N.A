@@ -18,7 +18,8 @@ from app.schemas.emergency import (
     SuggestionActionResponse,
     TestAlertResponse,
 )
-from app.services import emergency_service
+from app.security import rate_limiter
+from app.services import alerts_service, emergency_service, suggestions_service
 
 router = APIRouter(tags=["emergency"])
 
@@ -135,30 +136,22 @@ def rotate_emergency_qr(
 
 @router.post("/emergency/test-alert", response_model=TestAlertResponse)
 def send_test_alert(
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> TestAlertResponse:
-    """Trigger a test alert (stub — Alerts task)."""
-    return TestAlertResponse(
-        alert_event_id="alert-stub-1",
-        status="sent",
-        contact_count=1,
-    )
+    """Trigger a test alert to the owner's configured emergency contacts."""
+    rate_limiter.check(f"test-alert:{current_user.id}", limit=3, window_seconds=3600)
+    return alerts_service.send_test_alert(db, current_user, request)
 
 
 @router.get("/emergency/suggestions", response_model=list[EmergencySuggestionItem])
 def list_emergency_suggestions(
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> list[EmergencySuggestionItem]:
-    """List pending emergency profile suggestions (stub — Suggestions task)."""
-    return [
-        EmergencySuggestionItem(
-            id="suggestion-stub-1",
-            kind="add_medication",
-            payload={"name": "Metformin", "dose": "500 mg"},
-            reason="Detected in confirmed prescription",
-            created_at="2026-11-12T10:00:00Z",
-        )
-    ]
+    """List pending emergency profile suggestions."""
+    return suggestions_service.list_pending_suggestions(db, current_user)
 
 
 @router.post(
@@ -167,10 +160,12 @@ def list_emergency_suggestions(
 )
 def approve_emergency_suggestion(
     suggestion_id: str,
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> SuggestionActionResponse:
-    """Approve an emergency profile suggestion (stub — Suggestions task)."""
-    return SuggestionActionResponse(id=suggestion_id, status="approved")
+    """Approve an emergency profile suggestion."""
+    return suggestions_service.approve_suggestion(db, current_user, suggestion_id, request)
 
 
 @router.post(
@@ -179,7 +174,9 @@ def approve_emergency_suggestion(
 )
 def dismiss_emergency_suggestion(
     suggestion_id: str,
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> SuggestionActionResponse:
-    """Dismiss an emergency profile suggestion (stub — Suggestions task)."""
-    return SuggestionActionResponse(id=suggestion_id, status="dismissed")
+    """Dismiss an emergency profile suggestion."""
+    return suggestions_service.dismiss_suggestion(db, current_user, suggestion_id, request)

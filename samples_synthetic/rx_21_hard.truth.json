@@ -1,0 +1,66 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2022-08-23",
+    "doctor_name": "Dr. Kavita Iyer",
+    "clinic_name": "Metro Care Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Naproxen",
+        "strength": "40 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "7 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Calamine",
+        "strength": "2%",
+        "form": "cream",
+        "frequency": "BD",
+        "duration": "10 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Hydroxyzine",
+        "strength": "10 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "5 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Lamotrigine",
+        "strength": "500 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "30 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Alprazolam",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "15 days",
+        "timing": "After food"
+      }
+    }
+  ],
+  "lab_items": []
+}

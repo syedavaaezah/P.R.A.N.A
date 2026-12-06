@@ -1,0 +1,46 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Complete Health Checkup Report",
+    "lab_name": "Central Pathology Centre",
+    "sample_date": "2022-10-20"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "LDL Cholesterol",
+      "value": "14.1",
+      "unit": "mg/dL",
+      "ref_range": "0-100",
+      "flag": "normal"
+    },
+    {
+      "test_name": "ESR",
+      "value": "12.2",
+      "unit": "mm/hr",
+      "ref_range": "0-20",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Platelet Count",
+      "value": "2.0",
+      "unit": "lakh/mcL",
+      "ref_range": "1.5-4.5",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Triglycerides",
+      "value": "191.1",
+      "unit": "mg/dL",
+      "ref_range": "0-150",
+      "flag": "high"
+    },
+    {
+      "test_name": "Haematocrit",
+      "value": "45.0",
+      "unit": "%",
+      "ref_range": "36-50",
+      "flag": "normal"
+    }
+  ]
+}

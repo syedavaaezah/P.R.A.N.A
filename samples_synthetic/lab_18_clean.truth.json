@@ -1,0 +1,53 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Routine Biochemistry Report",
+    "lab_name": "Metro Diagnostics Laboratory",
+    "sample_date": "2022-09-13"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "HDL Cholesterol",
+      "value": "35.4",
+      "unit": "mg/dL",
+      "ref_range": "40-60",
+      "flag": "low"
+    },
+    {
+      "test_name": "ALT (SGPT)",
+      "value": "36.8",
+      "unit": "U/L",
+      "ref_range": "7-56",
+      "flag": "normal"
+    },
+    {
+      "test_name": "T3",
+      "value": "217.8",
+      "unit": "ng/dL",
+      "ref_range": "80-200",
+      "flag": "high"
+    },
+    {
+      "test_name": "Total Cholesterol",
+      "value": "77.1",
+      "unit": "mg/dL",
+      "ref_range": "0-200",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Vitamin B12",
+      "value": "463.1",
+      "unit": "pg/mL",
+      "ref_range": "200-900",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Alkaline Phosphatase",
+      "value": "117.9",
+      "unit": "U/L",
+      "ref_range": "44-147",
+      "flag": "normal"
+    }
+  ]
+}

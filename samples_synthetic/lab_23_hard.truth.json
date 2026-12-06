@@ -1,0 +1,81 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Diabetes & Lipid Profile",
+    "lab_name": "Apollo Health Diagnostics",
+    "sample_date": "2026-03-17"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "ALT (SGPT)",
+      "value": "31.6",
+      "unit": "U/L",
+      "ref_range": "7-56",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Fasting Glucose",
+      "value": "93.0",
+      "unit": "mg/dL",
+      "ref_range": "70-100",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Random Glucose",
+      "value": "94.0",
+      "unit": "mg/dL",
+      "ref_range": "70-140",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Blood Urea",
+      "value": "24.0",
+      "unit": "mg/dL",
+      "ref_range": "15-40",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Vitamin D",
+      "value": "56.4",
+      "unit": "ng/mL",
+      "ref_range": "30-100",
+      "flag": "normal"
+    },
+    {
+      "test_name": "MCV",
+      "value": "106.2",
+      "unit": "fL",
+      "ref_range": "80-100",
+      "flag": "high"
+    },
+    {
+      "test_name": "T4",
+      "value": "13.0",
+      "unit": "ug/dL",
+      "ref_range": "4.5-12",
+      "flag": "high"
+    },
+    {
+      "test_name": "Potassium",
+      "value": "5.3",
+      "unit": "mEq/L",
+      "ref_range": "3.5-5.1",
+      "flag": "high"
+    },
+    {
+      "test_name": "Vitamin B12",
+      "value": "1072.1",
+      "unit": "pg/mL",
+      "ref_range": "200-900",
+      "flag": "high"
+    },
+    {
+      "test_name": "RBC Count",
+      "value": "4.9",
+      "unit": "million/mcL",
+      "ref_range": "4-5.8",
+      "flag": "normal"
+    }
+  ]
+}

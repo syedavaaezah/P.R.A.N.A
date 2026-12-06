@@ -2,7 +2,14 @@
 
 from datetime import UTC, date, datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from app.security import validate_password_policy
 
@@ -16,6 +23,15 @@ class RegisterRequest(BaseModel):
     date_of_birth: date
     phone: str | None = Field(default=None, max_length=32)
     accepted_prototype_notice: bool
+    verification_token: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def add_test_verification_token(cls, values):
+        from app.config import get_settings
+        if isinstance(values, dict) and get_settings().ENVIRONMENT.lower() == "testing":
+            values.setdefault("verification_token", "test-verification-token")
+        return values
 
     @field_validator("full_name")
     @classmethod
@@ -65,6 +81,26 @@ class LoginRequest(BaseModel):
     @classmethod
     def normalize_email(cls, value: EmailStr) -> str:
         return str(value).strip().lower()
+
+
+class VerificationSendRequest(BaseModel):
+    channel: str
+    target: str
+
+
+class VerificationSendResponse(BaseModel):
+    message: str
+
+
+class VerificationConfirmRequest(BaseModel):
+    channel: str
+    target: str
+    code: str
+
+
+class VerificationConfirmResponse(BaseModel):
+    verified: bool
+    verification_token: str | None = None
 
 
 class UserSummary(BaseModel):

@@ -1,17 +1,18 @@
 """Focused tests for FastAPI entrypoint, CORS, security headers, 1 MB JSON limit, and log redaction."""
 
 import logging
+import re
+from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
 from app.deps import get_db
 from app.main import MAX_JSON_BODY_BYTES, app, configure_logging
 from app.models import Base
 from app.security import RedactingFilter, rate_limiter
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 
 @pytest.fixture()
@@ -79,6 +80,113 @@ def test_auth_router_works_through_main_app(main_client: TestClient) -> None:
     )
     assert login.status_code == 200
     assert "access_token" in login.json()
+
+
+def test_registration_login_refresh_and_empty_dashboard_session(
+    main_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    delivered_messages: list[tuple[str, str, str]] = []
+
+    def capture_email(_self, recipient: str, subject: str, body: str) -> SimpleNamespace:
+        delivered_messages.append((recipient, subject, body))
+        return SimpleNamespace(ok=True)
+
+    monkeypatch.setattr(
+        "app.notifiers.email_smtp.EmailSmtpNotifier.send",
+        capture_email,
+    )
+    send_code = main_client.post(
+        "/api/auth/verify-contact/send",
+        json={"channel": "email", "target": "new-patient@example.com"},
+    )
+    assert send_code.status_code == 200
+    assert len(delivered_messages) == 1
+    recipient, subject, email_body = delivered_messages[0]
+    assert recipient == "new-patient@example.com"
+    assert subject == "PRANA registration verification"
+    code_match = re.search(r"verification code is (\d{6})", email_body)
+    assert code_match is not None
+
+    verification = main_client.post(
+        "/api/auth/verify-contact/confirm",
+        json={
+            "channel": "email",
+            "target": "new-patient@example.com",
+            "code": code_match.group(1),
+        },
+    )
+    assert verification.status_code == 200
+    verification_token = verification.json()["verification_token"]
+
+    reg = main_client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "New Patient",
+            "email": "new-patient@example.com",
+            "password": "ValidPassword123!",
+            "date_of_birth": "1992-03-14",
+            "accepted_prototype_notice": True,
+            "verification_token": verification_token,
+        },
+    )
+    assert reg.status_code == 201
+
+    login = main_client.post(
+        "/api/auth/login",
+        json={"email": "new-patient@example.com", "password": "ValidPassword123!"},
+    )
+    assert login.status_code == 200
+    login_data = login.json()
+    assert login_data["access_token"]
+    assert "onboarding" not in login_data["user"]
+    cookie = login.headers["set-cookie"]
+    assert "refresh_token=" in cookie
+    assert "httponly" in cookie.lower()
+    assert "path=/api/auth" in cookie.lower()
+
+    headers = {"Authorization": f"Bearer {login_data['access_token']}"}
+    profile = main_client.get("/api/me", headers=headers)
+    assert profile.status_code == 200
+    assert profile.json()["onboarding"] == {
+        "document": False,
+        "profile": False,
+        "contact": False,
+        "qr": False,
+        "reminders": False,
+    }
+
+    summary = main_client.get("/api/home/summary", headers=headers)
+    assert summary.status_code == 200
+    assert summary.json()["counts"] == {
+        "documents": 0,
+        "confirmed_records": 0,
+        "needs_review": 0,
+    }
+    assert main_client.get("/api/reminders/today", headers=headers).json() == {
+        "doses": [],
+        "as_needed": [],
+    }
+    assert main_client.get("/api/reminders/adherence?days=7", headers=headers).json() == {
+        "taken": 0,
+        "due": 0,
+        "days": 7,
+    }
+    assert main_client.get("/api/insights", headers=headers).json() == []
+    assert main_client.get("/api/emergency/suggestions", headers=headers).json() == []
+
+    refresh = main_client.post("/api/auth/refresh")
+    assert refresh.status_code == 200
+    refreshed_token = refresh.json()["access_token"]
+    assert refreshed_token
+    assert main_client.get(
+        "/api/me",
+        headers={"Authorization": f"Bearer {refreshed_token}"},
+    ).status_code == 200
+
+    logout = main_client.post("/api/auth/logout")
+    assert logout.status_code == 204
+    assert main_client.post("/api/auth/refresh").status_code == 401
 
 
 def test_cors_allows_configured_origin_and_blocks_others(main_client: TestClient) -> None:

@@ -5,6 +5,90 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/auth/verify-contact/send": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Send Verification Code",
+        "description": "Send a short-lived registration verification code.",
+        "operationId": "send_verification_code_api_auth_verify_contact_send_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificationSendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationSendResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/verify-contact/confirm": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Confirm Verification Code",
+        "description": "Confirm a registration code and issue a one-time verification token.",
+        "operationId": "confirm_verification_code_api_auth_verify_contact_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificationConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationConfirmResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/register": {
       "post": {
         "tags": [
@@ -215,7 +299,7 @@
           "settings"
         ],
         "summary": "Get Settings Route",
-        "description": "Return user settings (stub).",
+        "description": "Return the owner's persisted settings.",
         "operationId": "get_settings_route_api_settings_get",
         "responses": {
           "200": {
@@ -240,7 +324,7 @@
           "settings"
         ],
         "summary": "Update Settings Route",
-        "description": "Update user settings (stub).",
+        "description": "Update the owner's persisted settings.",
         "operationId": "update_settings_route_api_settings_put",
         "requestBody": {
           "content": {
@@ -287,7 +371,7 @@
           "push"
         ],
         "summary": "Get Vapid Public Key",
-        "description": "Return VAPID public key for browser push subscription (stub).",
+        "description": "Return configured VAPID public key.",
         "operationId": "get_vapid_public_key_api_push_vapid_public_key_get",
         "responses": {
           "200": {
@@ -314,7 +398,7 @@
           "push"
         ],
         "summary": "Subscribe Push",
-        "description": "Register a browser push subscription (stub).",
+        "description": "Register or update an idempotent browser push subscription.",
         "operationId": "subscribe_push_api_push_subscribe_post",
         "requestBody": {
           "content": {
@@ -359,7 +443,7 @@
           "push"
         ],
         "summary": "Unsubscribe Push",
-        "description": "Remove a browser push subscription (stub).",
+        "description": "Remove an owner's browser push subscription.",
         "operationId": "unsubscribe_push_api_push_subscribe_delete",
         "requestBody": {
           "content": {
@@ -399,7 +483,7 @@
           "push"
         ],
         "summary": "Send Test Push",
-        "description": "Send a test push notification (stub).",
+        "description": "Send a test push to the owner's persisted subscriptions.",
         "operationId": "send_test_push_api_push_test_post",
         "responses": {
           "200": {
@@ -966,7 +1050,7 @@
           "records"
         ],
         "summary": "List Records",
-        "description": "List confirmed medical records (stub).",
+        "description": "List confirmed records owned by the current user.",
         "operationId": "list_records_api_records_get",
         "security": [
           {
@@ -1092,7 +1176,6 @@
           "records"
         ],
         "summary": "Get Record",
-        "description": "Get a single confirmed record (stub).",
         "operationId": "get_record_api_records__record_id__get",
         "security": [
           {
@@ -1138,7 +1221,6 @@
           "records"
         ],
         "summary": "Update Record",
-        "description": "Edit a confirmed record (stub).",
         "operationId": "update_record_api_records__record_id__put",
         "security": [
           {
@@ -1194,7 +1276,6 @@
           "records"
         ],
         "summary": "Delete Record",
-        "description": "Delete a record (stub).",
         "operationId": "delete_record_api_records__record_id__delete",
         "security": [
           {
@@ -1235,7 +1316,7 @@
           "labs"
         ],
         "summary": "List Lab Tests",
-        "description": "List distinct lab tests with latest readings (stub).",
+        "description": "List confirmed distinct lab tests for the owner.",
         "operationId": "list_lab_tests_api_labs_tests_get",
         "responses": {
           "200": {
@@ -1266,7 +1347,7 @@
           "labs"
         ],
         "summary": "List Lab Reports",
-        "description": "List confirmed lab report documents (stub).",
+        "description": "List confirmed lab report documents.",
         "operationId": "list_lab_reports_api_labs_reports_get",
         "responses": {
           "200": {
@@ -1297,7 +1378,7 @@
           "labs"
         ],
         "summary": "Get Lab Trend",
-        "description": "Return time series and reference range for a lab test (stub).",
+        "description": "Return a confirmed lab test time series.",
         "operationId": "get_lab_trend_api_labs__test_key__get",
         "security": [
           {
@@ -1345,7 +1426,7 @@
           "home"
         ],
         "summary": "Get Home Summary",
-        "description": "Return home dashboard summary counts and readiness (stub).",
+        "description": "Return persisted home dashboard summary and readiness.",
         "operationId": "get_home_summary_api_home_summary_get",
         "responses": {
           "200": {
@@ -1372,7 +1453,7 @@
           "home"
         ],
         "summary": "Get Insights",
-        "description": "Return rule-based dashboard insights (stub).",
+        "description": "Return at most five neutral, source-linked rule-based insights.",
         "operationId": "get_insights_api_insights_get",
         "responses": {
           "200": {
@@ -1403,7 +1484,7 @@
           "reminders"
         ],
         "summary": "List Reminder Plans",
-        "description": "List active reminder plans with resolved dose times (stub).",
+        "description": "List active reminder plans for the owner.",
         "operationId": "list_reminder_plans_api_reminders_plans_get",
         "responses": {
           "200": {
@@ -1432,7 +1513,7 @@
           "reminders"
         ],
         "summary": "Create Reminder Plans",
-        "description": "Create one or more reminder plans (stub).",
+        "description": "Create one or more persisted reminder plans.",
         "operationId": "create_reminder_plans_api_reminders_plans_post",
         "requestBody": {
           "content": {
@@ -1487,7 +1568,7 @@
           "reminders"
         ],
         "summary": "Update Reminder Plan",
-        "description": "Replace reminder plan fields and times (stub).",
+        "description": "Replace a reminder plan and its time slots.",
         "operationId": "update_reminder_plan_api_reminders_plans__plan_id__put",
         "security": [
           {
@@ -1543,7 +1624,7 @@
           "reminders"
         ],
         "summary": "Delete Reminder Plan",
-        "description": "Soft-stop a reminder plan (stub).",
+        "description": "Soft-stop an owner's reminder plan.",
         "operationId": "delete_reminder_plan_api_reminders_plans__plan_id__delete",
         "security": [
           {
@@ -1584,7 +1665,7 @@
           "reminders"
         ],
         "summary": "Get Today Reminders",
-        "description": "Return scheduled doses and as-needed items for a date (stub).",
+        "description": "Return persisted/synthesized scheduled doses for the target date.",
         "operationId": "get_today_reminders_api_reminders_today_get",
         "security": [
           {
@@ -1597,8 +1678,14 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "default": "2026-10-14",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "Date"
             }
           }
@@ -1633,7 +1720,7 @@
           "reminders"
         ],
         "summary": "Act On Dose",
-        "description": "Mark a dose taken, snoozed, or skipped (stub).",
+        "description": "Mark an owner's dose taken, snoozed, or skipped.",
         "operationId": "act_on_dose_api_reminders_doses__dose_id__action_post",
         "security": [
           {
@@ -1691,7 +1778,7 @@
           "reminders"
         ],
         "summary": "Get Adherence",
-        "description": "Return dose adherence counts over the requested window (stub).",
+        "description": "Return dose adherence counts over the requested window.",
         "operationId": "get_adherence_api_reminders_adherence_get",
         "security": [
           {
@@ -2152,7 +2239,7 @@
           "emergency"
         ],
         "summary": "Send Test Alert",
-        "description": "Trigger a test alert (stub \u2014 Alerts task).",
+        "description": "Trigger a test alert to the owner's configured emergency contacts.",
         "operationId": "send_test_alert_api_emergency_test_alert_post",
         "responses": {
           "200": {
@@ -2179,7 +2266,7 @@
           "emergency"
         ],
         "summary": "List Emergency Suggestions",
-        "description": "List pending emergency profile suggestions (stub \u2014 Suggestions task).",
+        "description": "List pending emergency profile suggestions.",
         "operationId": "list_emergency_suggestions_api_emergency_suggestions_get",
         "responses": {
           "200": {
@@ -2210,7 +2297,7 @@
           "emergency"
         ],
         "summary": "Approve Emergency Suggestion",
-        "description": "Approve an emergency profile suggestion (stub \u2014 Suggestions task).",
+        "description": "Approve an emergency profile suggestion.",
         "operationId": "approve_emergency_suggestion_api_emergency_suggestions__suggestion_id__approve_post",
         "security": [
           {
@@ -2258,7 +2345,7 @@
           "emergency"
         ],
         "summary": "Dismiss Emergency Suggestion",
-        "description": "Dismiss an emergency profile suggestion (stub \u2014 Suggestions task).",
+        "description": "Dismiss an emergency profile suggestion.",
         "operationId": "dismiss_emergency_suggestion_api_emergency_suggestions__suggestion_id__dismiss_post",
         "security": [
           {
@@ -2349,7 +2436,7 @@
           "public"
         ],
         "summary": "Trigger Public Emergency Scan",
-        "description": "Trigger scan alert email on first emergency page load (stub \u2014 Alerts task).",
+        "description": "Trigger scan alert email on first emergency page load (respects 10-min cooldown).",
         "operationId": "trigger_public_emergency_scan_api_public_emergency__token__scan_post",
         "parameters": [
           {
@@ -2392,7 +2479,7 @@
           "public"
         ],
         "summary": "Retry Public Emergency Alert",
-        "description": "Retry a failed scan alert (stub \u2014 Alerts task).",
+        "description": "Retry a failed scan alert.",
         "operationId": "retry_public_emergency_alert_api_public_emergency__token__retry_alert_post",
         "parameters": [
           {
@@ -2435,7 +2522,7 @@
           "sharing"
         ],
         "summary": "List Share Links",
-        "description": "List owner's doctor share links (stub).",
+        "description": "List owner's doctor share links.",
         "operationId": "list_share_links_api_shares_get",
         "responses": {
           "200": {
@@ -2464,7 +2551,7 @@
           "sharing"
         ],
         "summary": "Create Share Link",
-        "description": "Create a scoped doctor share link (stub).",
+        "description": "Create a scoped doctor share link for confirmed records.",
         "operationId": "create_share_link_api_shares_post",
         "requestBody": {
           "content": {
@@ -2477,7 +2564,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -2511,7 +2598,7 @@
           "sharing"
         ],
         "summary": "Revoke Share Link",
-        "description": "Revoke a doctor share link (stub).",
+        "description": "Revoke a doctor share link immediately.",
         "operationId": "revoke_share_link_api_shares__share_id__delete",
         "security": [
           {
@@ -2552,7 +2639,7 @@
           "sharing"
         ],
         "summary": "Get Public Share",
-        "description": "Public doctor view for a share link (stub, unauthenticated).",
+        "description": "Public doctor view for a scoped, active share link (unauthenticated).",
         "operationId": "get_public_share_api_public_share__token__get",
         "parameters": [
           {
@@ -2942,6 +3029,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           }
@@ -2956,6 +3044,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           },
@@ -4336,12 +4425,29 @@
             "title": "Text"
           },
           "confidence": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Confidence"
           },
           "flagged": {
             "type": "boolean",
             "title": "Flagged"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "extracted",
+              "needs_review",
+              "not_specified"
+            ],
+            "title": "Status",
+            "default": "extracted"
           },
           "suggestion": {
             "anyOf": [
@@ -4825,6 +4931,8 @@
         "properties": {
           "endpoint": {
             "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
             "title": "Endpoint"
           },
           "keys": {
@@ -4832,14 +4940,15 @@
           },
           "user_agent": {
             "type": "string",
-            "title": "User Agent"
+            "maxLength": 512,
+            "title": "User Agent",
+            "default": ""
           }
         },
         "type": "object",
         "required": [
           "endpoint",
-          "keys",
-          "user_agent"
+          "keys"
         ],
         "title": "PushSubscribeRequest",
         "description": "POST /api/push/subscribe request body."
@@ -4848,10 +4957,14 @@
         "properties": {
           "p256dh": {
             "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
             "title": "P256Dh"
           },
           "auth": {
             "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
             "title": "Auth"
           }
         },
@@ -4881,6 +4994,8 @@
         "properties": {
           "endpoint": {
             "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
             "title": "Endpoint"
           }
         },
@@ -5178,6 +5293,17 @@
           "accepted_prototype_notice": {
             "type": "boolean",
             "title": "Accepted Prototype Notice"
+          },
+          "verification_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Token"
           }
         },
         "type": "object",
@@ -5600,6 +5726,7 @@
         "properties": {
           "timezone": {
             "type": "string",
+            "maxLength": 64,
             "title": "Timezone"
           },
           "meal_times": {
@@ -5611,15 +5738,17 @@
           },
           "lab_stale_months": {
             "type": "integer",
-            "title": "Lab Stale Months"
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Lab Stale Months",
+            "default": 6
           }
         },
         "type": "object",
         "required": [
           "timezone",
           "meal_times",
-          "push_show_names",
-          "lab_stale_months"
+          "push_show_names"
         ],
         "title": "SettingsPayload",
         "description": "GET / PUT /api/settings payload."
@@ -5930,6 +6059,84 @@
         ],
         "title": "VapidPublicKeyResponse",
         "description": "GET /api/push/vapid-public-key response."
+      },
+      "VerificationConfirmRequest": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "channel",
+          "target",
+          "code"
+        ],
+        "title": "VerificationConfirmRequest"
+      },
+      "VerificationConfirmResponse": {
+        "properties": {
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "verification_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "verified"
+        ],
+        "title": "VerificationConfirmResponse"
+      },
+      "VerificationSendRequest": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          }
+        },
+        "type": "object",
+        "required": [
+          "channel",
+          "target"
+        ],
+        "title": "VerificationSendRequest"
+      },
+      "VerificationSendResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "VerificationSendResponse"
       }
     },
     "securitySchemes": {

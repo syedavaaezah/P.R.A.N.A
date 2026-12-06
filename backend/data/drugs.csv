@@ -1,0 +1,201 @@
+name,generic_name,aliases,form,reviewed
+Metformin,Metformin,Glycomet;Glucophage;Obimet;Metsmall;Cetapin;Gluformin,tablet,false
+Glimepiride,Glimepiride,Amaryl;Glimestar;Glimpid;Zoryl;Azulix;Gemer,tablet,false
+Gliclazide,Gliclazide,Diamicron;Glizid;Reclide;Glyloc,tablet,false
+Sitagliptin,Sitagliptin,Januvia;Istavel;Zita;Sitaglyn,tablet,false
+Vildagliptin,Vildagliptin,Galvus;Jalra;Zomelis;Vysov,tablet,false
+Teneligliptin,Teneligliptin,Tenlimac;Tenepride;Ziten;Dynaglipt,tablet,false
+Dapagliflozin,Dapagliflozin,Forxiga;Oxra;Dapamac;Udapa,tablet,false
+Empagliflozin,Empagliflozin,Jardiance;Gibtulio;Empaone,tablet,false
+Pioglitazone,Pioglitazone,Pioz;Pioglar;Glizone,tablet,false
+Voglibose,Voglibose,Voglinorm;Volibo;Vocarb;Vogli,tablet,false
+Insulin Glargine,Insulin Glargine,Lantus;Basalog;Glaritus;Toujeo,injection,false
+Insulin Aspart,Insulin Aspart,NovoRapid;Fiasp,injection,false
+Insulin Human,Insulin Human,Mixtard;Human Actrapid;Huminsulin;Insugen,injection,false
+Amlodipine,Amlodipine,Amlong;Stamlo;Amlopin;Amlopres;Norvasc,tablet,false
+Telmisartan,Telmisartan,Telma;Telmikind;Tazloc;Cresar;Telpres,tablet,false
+Losartan,Losartan,Losar;Repace;Cosart;Alsartan,tablet,false
+Olmesartan,Olmesartan,Olmesar;Olmecip;Olmy;Olmat,tablet,false
+Ramipril,Ramipril,Cardace;Ramistar;Hopace,tablet,false
+Enalapril,Enalapril,Envas;Enam;Nuril,tablet,false
+Lisinopril,Lisinopril,Listril;Lipril;Zestril,tablet,false
+Atenolol,Atenolol,Aten;Tenormin;Betacard;Atecard,tablet,false
+Metoprolol,Metoprolol,Betaloc;Metolar;Metpure;Seloken;Prolomet,tablet,false
+Bisoprolol,Bisoprolol,Concor;Bisoheart;Corbis,tablet,false
+Nebivolol,Nebivolol,Nebicard;Nebistar;Nodon,tablet,false
+Carvedilol,Carvedilol,Carca;Carvil;Coreg,tablet,false
+Propranolol,Propranolol,Inderal;Ciplar;Betacap,tablet,false
+Hydrochlorothiazide,Hydrochlorothiazide,Aquazide;Hydrazide;HCTZ,tablet,false
+Chlorthalidone,Chlorthalidone,Thalitone;CTD;Chlorthal,tablet,false
+Furosemide,Furosemide,Lasix;Frusenex,tablet,false
+Torsemide,Torsemide,Dytor;Tide;Torsinex,tablet,false
+Spironolactone,Spironolactone,Aldactone;Spiromide,tablet,false
+Nifedipine,Nifedipine,Nicardia;Depin;Calcigard,tablet,false
+Cilnidipine,Cilnidipine,Cilacar;Cilny;Cilaheart;Nexovas,tablet,false
+Prazosin,Prazosin,Minipress;Prazopress,tablet,false
+Clonidine,Clonidine,Arkamin;Catapres,tablet,false
+Atorvastatin,Atorvastatin,Atorva;Lipitor;Storvas;Tonact;Aztor;Lipikind,tablet,false
+Rosuvastatin,Rosuvastatin,Rosuvas;Crestor;Rozavel;Rosulip;Novastat,tablet,false
+Simvastatin,Simvastatin,Simvotin;Zocor,tablet,false
+Fenofibrate,Fenofibrate,Lipicard;Fenolip;Tricor,tablet,false
+Ezetimibe,Ezetimibe,Ezedoc;Ezentia;Zetia,tablet,false
+Aspirin,Aspirin,Ecosprin;Disprin;Loprin;Colsprin,tablet,false
+Clopidogrel,Clopidogrel,Plavix;Clopilet;Clopivas;Deplatt;Noklot,tablet,false
+Ticagrelor,Ticagrelor,Brilinta;Axcer;Tica,tablet,false
+Prasugrel,Prasugrel,Effient;Prasita,tablet,false
+Warfarin,Warfarin,Warf;Coumadin;Uniwarfin,tablet,false
+Acenocoumarol,Acenocoumarol,Acitrom;Sintrom,tablet,false
+Apixaban,Apixaban,Eliquis;Apigat;Apixabid,tablet,false
+Rivaroxaban,Rivaroxaban,Xarelto;Rivarox;Xaroban,tablet,false
+Dabigatran,Dabigatran,Pradaxa;Dabigza,capsule,false
+Digoxin,Digoxin,Lanoxin;Dixina,tablet,false
+Nitroglycerin,Nitroglycerin,Sorbitrate;Nitrocontin;Angispan,tablet,false
+Isosorbide Mononitrate,Isosorbide Mononitrate,Imdur;Monotrate;Ismo,tablet,false
+Trimetazidine,Trimetazidine,Flavedon;Carvidon;Vastarel,tablet,false
+Ivabradine,Ivabradine,Ivabrad;Coralan;Ivazine,tablet,false
+Sacubitril-Valsartan,Sacubitril-Valsartan,Vymada;Entresto;Cidmus,tablet,false
+Levothyroxine,Levothyroxine,Thyronorm;Eltroxin;Thyrox;Lethyrox,tablet,false
+Carbimazole,Carbimazole,Neo-Mercazole;Thyrocab,tablet,false
+Propylthiouracil,Propylthiouracil,PTU,tablet,false
+Paracetamol,Paracetamol,Dolo;Crocin;Calpol;Pacimol;P-500;P-650;Metacin;Sumo,tablet,false
+Ibuprofen,Ibuprofen,Brufen;Ibugesic;Combiflam,tablet,false
+Diclofenac,Diclofenac,Voveran;Voltaren;Dicloran;Dynapar,tablet,false
+Aceclofenac,Aceclofenac,Zerodol;Hifenac;Dolowin,tablet,false
+Naproxen,Naproxen,Naprosyn;Naxdom,tablet,false
+Ketorolac,Ketorolac,Ketorol;Toradol,tablet,false
+Etoricoxib,Etoricoxib,Nucoxia;Etoshine;Etorica,tablet,false
+Tramadol,Tramadol,Ultracet;Contramal;Domadol,tablet,false
+Mefenamic Acid,Mefenamic Acid,Meftal;Ponstan;Meftal-Spas,tablet,false
+Serratiopeptidase,Serratiopeptidase,Seradic;Bidanzen,tablet,false
+Pantoprazole,Pantoprazole,Pan;Pan-40;Pan-D;Pantocid;Pantop;Nexpro,tablet,false
+Omeprazole,Omeprazole,Omez;Prilosec;Ocid,capsule,false
+Rabeprazole,Rabeprazole,Razo;Rablet;Veloz;Cyra;Happi,tablet,false
+Esomeprazole,Esomeprazole,Nexium;Sompraz;Esomac;Raciper,tablet,false
+Lansoprazole,Lansoprazole,Lanzol;Junior Lanzol,capsule,false
+Ranitidine,Ranitidine,Rantac;Zinetac;Aciloc,tablet,false
+Famotidine,Famotidine,Famocid;Topcid,tablet,false
+Domperidone,Domperidone,Domstal;Vomistop;Motilium,tablet,false
+Ondansetron,Ondansetron,Emeset;Ondem;Vomikind;Zofran,tablet,false
+Metoclopramide,Metoclopramide,Perinorm;Reglan,tablet,false
+Sucralfate,Sucralfate,Sucrafil;Sparacid,syrup,false
+Lactulose,Lactulose,Duphalac;Looz;Cremaffin,syrup,false
+Ispaghula Husk,Ispaghula Husk,Sat-Isabgol;Fybogel;Naturlax,powder,false
+Loperamide,Loperamide,Imodium;Eldoper;Roko,capsule,false
+Racecadotril,Racecadotril,Redotil;Hidrasec,capsule,false
+Dicyclomine,Dicyclomine,Cyclopam;Colimex;Spasmonil,tablet,false
+Drotaverine,Drotaverine,Drotin;No-Spa,tablet,false
+Ursodeoxycholic Acid,Ursodeoxycholic Acid,Udiliv;Ursocol;Actigall,tablet,false
+Rifaximin,Rifaximin,Rifagut;Sibofix;Rcifax,tablet,false
+Azithromycin,Azithromycin,Azithral;Azee;Zithromax;Aziwok,tablet,false
+Amoxicillin,Amoxicillin,Mox;Novamox;Amoxil;Almox,capsule,false
+Amoxicillin-Clavulanate,Amoxicillin-Clavulanate,Augmentin;Moxikind-CV;Clavam;Amoxyclav;Moxclav,tablet,false
+Cefixime,Cefixime,Taxim-O;Zifi;Cefolac;Mahacef,tablet,false
+Cefpodoxime,Cefpodoxime,Cepodem;Monocef-O;Gudcef,tablet,false
+Cefuroxime,Cefuroxime,Ceftum;Zinnat;Altacef,tablet,false
+Ceftriaxone,Ceftriaxone,Monocef;Rocephin;Xone,injection,false
+Ciprofloxacin,Ciprofloxacin,Ciplox;Cifran;Cipro,tablet,false
+Levofloxacin,Levofloxacin,Levomac;L-Cin;Glevo;Tavanic,tablet,false
+Ofloxacin,Ofloxacin,Oflox;Zanocin;Zenflox,tablet,false
+Moxifloxacin,Moxifloxacin,Moxif;Avelox;Mahaflox,tablet,false
+Doxycycline,Doxycycline,Doxy-1;Doxt;Vibramycin,capsule,false
+Metronidazole,Metronidazole,Flagyl;Metrogyl;Aristogyl,tablet,false
+Ornidazole,Ornidazole,Ornida;Giro;O2,tablet,false
+Nitrofurantoin,Nitrofurantoin,Furadantin;Niftas;Martifur,tablet,false
+Cotrimoxazole,Cotrimoxazole,Septran;Bactrim,tablet,false
+Linezolid,Linezolid,Lizolid;Linospan;Zyvox,tablet,false
+Clarithromycin,Clarithromycin,Claribid;Klacid,tablet,false
+Clindamycin,Clindamycin,Dalacin;Clindac,capsule,false
+Fluconazole,Fluconazole,Forcan;Zocon;Flucos;Diflucan,tablet,false
+Itraconazole,Itraconazole,Canditral;Itycon;Sporanox,capsule,false
+Albendazole,Albendazole,Zentel;Bandy;Noworm,tablet,false
+Ivermectin,Ivermectin,Ivecop;Ivermectol,tablet,false
+Acyclovir,Acyclovir,Acivir;Zovirax,tablet,false
+Oseltamivir,Oseltamivir,Fluvir;Tamiflu;Antiflu,capsule,false
+Cetirizine,Cetirizine,Cetzine;Okacet;Zyrtec;Alerid,tablet,false
+Levocetirizine,Levocetirizine,Levocet;Xyzal;Teczine;L-Hist;Montair-LC,tablet,false
+Fexofenadine,Fexofenadine,Allegra;Fexova;Altiva,tablet,false
+Loratadine,Loratadine,Lorfast;Claritin;Alaspan,tablet,false
+Desloratadine,Desloratadine,Deslor;Neoclor,tablet,false
+Chlorpheniramine,Chlorpheniramine,Avil;Piriton,tablet,false
+Hydroxyzine,Hydroxyzine,Atarax;Hicope,tablet,false
+Montelukast,Montelukast,Montair;Singulair;Telekast;Romilast,tablet,false
+Salbutamol,Salbutamol,Asthalin;Ventolin;Albuterol,inhaler,false
+Levosalbutamol,Levosalbutamol,Levolin,inhaler,false
+Budesonide,Budesonide,Budecort;Pulmicort,inhaler,false
+Budesonide-Formoterol,Budesonide-Formoterol,Foracort;Symbicort;Budamate,inhaler,false
+Fluticasone,Fluticasone,Flohale;Flixotide;Flomist,inhaler,false
+Tiotropium,Tiotropium,Tiova;Spiriva,inhaler,false
+Ipratropium,Ipratropium,Ipravent;Duolin,inhaler,false
+Theophylline,Theophylline,Deriphyllin;Theo-Asthalin,tablet,false
+Acebrophylline,Acebrophylline,AB-Phylline;Bro-Zedex;Macphylline,capsule,false
+Ambroxol,Ambroxol,Mucolite;Ambrodil;Mucosolvan,syrup,false
+Bromhexine,Bromhexine,Bisolvon;Ascoril,syrup,false
+Guaifenesin,Guaifenesin,Grilinctus;Benadryl,syrup,false
+Dextromethorphan,Dextromethorphan,Alex;TusQ;Corex-DX,syrup,false
+Codeine,Codeine,Corex;Phensedyl,syrup,false
+Prednisolone,Prednisolone,Wysolone;Omnacortil,tablet,false
+Methylprednisolone,Methylprednisolone,Medrol;Solu-Medrol;Predmet,tablet,false
+Deflazacort,Deflazacort,Defcort;Enzocort;Dezacor,tablet,false
+Hydrocortisone,Hydrocortisone,Cortisone;Primacort,tablet,false
+Dexamethasone,Dexamethasone,Dexona;Decdan,tablet,false
+Levetiracetam,Levetiracetam,Levera;Keppra;Torleva;Levipil;Epilep,tablet,false
+Sodium Valproate,Sodium Valproate,Valparin;Encorate;Depakote;Epival,tablet,false
+Valproic Acid,Valproic Acid,Valparin Chrono;Convulex,tablet,false
+Carbamazepine,Carbamazepine,Tegretol;Zen;Mazetol,tablet,false
+Oxcarbazepine,Oxcarbazepine,Trileptal;Oxetol;Oleptal,tablet,false
+Phenytoin,Phenytoin,Eptoin;Dilantin;Epsolin,tablet,false
+Lamotrigine,Lamotrigine,Lamictal;Lamitor;Lamez,tablet,false
+Topiramate,Topiramate,Topamax;Topamac,tablet,false
+Gabapentin,Gabapentin,Gabantin;Neurontin;Gabapin,capsule,false
+Pregabalin,Pregabalin,Lyrica;Pregaba;Pregeb;Maxgalin,capsule,false
+Amitriptyline,Amitriptyline,Tryptomer;Sarotena;Elavil,tablet,false
+Escitalopram,Escitalopram,Nexito;Cipralex;Stalopam;Feliz-S,tablet,false
+Sertraline,Sertraline,Zoloft;Serta;Daxid,tablet,false
+Fluoxetine,Fluoxetine,Fludac;Prozac;Flunil,capsule,false
+Paroxetine,Paroxetine,Paxil;Pexep;Panex,tablet,false
+Venlafaxine,Venlafaxine,Venlor;Effexor,capsule,false
+Duloxetine,Duloxetine,Duzela;Cymbalta;Duvanta,capsule,false
+Alprazolam,Alprazolam,Alprax;Restyl;Xanax;Trika,tablet,false
+Clonazepam,Clonazepam,Clonotril;Rivotril;Zapiz;Lonazep,tablet,false
+Lorazepam,Lorazepam,Ativan;Lopez;Larpose,tablet,false
+Zolpidem,Zolpidem,Zolfresh;Stilnox;Ambien;Nitrest,tablet,false
+Betahistine,Betahistine,Vertin;Serc;Betavert,tablet,false
+Flunarizine,Flunarizine,Sibelium;Migranil;Flunarin,tablet,false
+Sumatriptan,Sumatriptan,Suminat;Imitrex,tablet,false
+Vitamin D3,Cholecalciferol,Uprise-D3;D-Rise;Calcirol;Tayo;Arachitol,capsule,false
+Calcium Carbonate,Calcium Carbonate,Shelcal;Calcimax;Cipcal;Gemcal,tablet,false
+Vitamin B12,Methylcobalamin,Neurobion;Mecobalamin;Nurokind;Methycobal,tablet,false
+Folic Acid,Folic Acid,Folvite;Folicam,tablet,false
+Ferrous Ascorbate,Ferrous Ascorbate,Orofer-XT;Autrin;Dexorange;Livogen;Fefol,tablet,false
+Zinc Sulphate,Zinc Sulphate,Zinconia;Zincovit,tablet,false
+Vitamin C,Ascorbic Acid,Limcee;Celin;Redoxon,tablet,false
+Multivitamin,Multivitamin,Becosules;Supradyn;Revital;Zincovit,capsule,false
+Potassium Chloride,Potassium Chloride,Potklor;K-Lor,syrup,false
+Tamsulosin,Tamsulosin,Urimax;Veltam;Flomax;Contiflo,capsule,false
+Silodosin,Silodosin,Silodal;Rapilif,capsule,false
+Finasteride,Finasteride,Finpecia;Proscar;Fincar,tablet,false
+Dutasteride,Dutasteride,Dutas;Avodart,capsule,false
+Sildenafil,Sildenafil,Viagra;Vigora;Penegra,tablet,false
+Tadalafil,Tadalafil,Cialis;Megalis;Tadalis,tablet,false
+Allopurinol,Allopurinol,Zyloric;Ciploric,tablet,false
+Febuxostat,Febuxostat,Febutaz;Febuget;Zurig;Uloric,tablet,false
+Colchicine,Colchicine,Goutnil;Zycolchin,tablet,false
+Methotrexate,Methotrexate,Folitrax;Mexate;Trexall,tablet,false
+Hydroxychloroquine,Hydroxychloroquine,HCQS;Plaquenil;Oxychlor,tablet,false
+Sulfasalazine,Sulfasalazine,Saaz;Salazopyrin,tablet,false
+Leflunomide,Leflunomide,Lefra;Arava,tablet,false
+Hydroxyurea,Hydroxyurea,Hydrea;Unidrea,capsule,false
+Epinephrine,Epinephrine,Adrenaline;EpiPen,injection,false
+Mupirocin,Mupirocin,T-Bact;Bactroban;Mupimet,ointment,false
+Fusidic Acid,Fusidic Acid,Fucidin;Fusys,cream,false
+Clotrimazole,Clotrimazole,Candid;Canesten;Clocip,cream,false
+Ketoconazole,Ketoconazole,Nizoral;Ketomac,cream,false
+Permethrin,Permethrin,Permite;Scabper,cream,false
+Calamine,Calamine,Lacto Calamine;Caladryl,cream,false
+Timolol,Timolol,Glucomol;Iotim,drops,false
+Latanoprost,Latanoprost,Xalatan;Latoprost,drops,false
+Moxifloxacin Eye Drops,Moxifloxacin,Vigamox;Moxigram;Milflox,drops,false
+Carboxymethylcellulose,Carboxymethylcellulose,Refresh Tears;Lubrex;Tear Drops,drops,false
+Xylometazoline,Xylometazoline,Otrivin;Nasivion,drops,false
+Fluticasone Nasal Spray,Fluticasone Furoate,Flomist;Avamys;Nasomist,drops,false
+Oral Rehydration Salts,Oral Rehydration Salts,Electral;ORS;Enerzal,powder,false

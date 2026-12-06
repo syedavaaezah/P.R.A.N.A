@@ -1,11 +1,12 @@
-"""Settings router stubs (Day-2 scaffolding; owned by Member D)."""
+"""Owner settings routes."""
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
-from app.deps import get_current_user
-from app.models.user import User
+from app.deps import get_current_user, get_db
+from app.models.user import User, UserSettings
 from app.schemas.settings_push import MealTimes, SettingsPayload
 
 router = APIRouter(tags=["settings"])
@@ -14,18 +15,25 @@ router = APIRouter(tags=["settings"])
 @router.get("/settings", response_model=SettingsPayload)
 def get_settings_route(
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> SettingsPayload:
-    """Return user settings (stub)."""
+    """Return the owner's persisted settings."""
+    settings = db.query(UserSettings).filter(UserSettings.user_id == current_user.id).first()
+    if settings is None:
+        settings = UserSettings(user_id=current_user.id)
+        db.add(settings)
+        db.commit()
+        db.refresh(settings)
     return SettingsPayload(
-        timezone="Asia/Kolkata",
+        timezone=settings.timezone,
         meal_times=MealTimes(
-            breakfast="08:00",
-            lunch="13:00",
-            dinner="20:00",
-            bedtime="22:00",
+            breakfast=settings.meal_times["breakfast"],
+            lunch=settings.meal_times["lunch"],
+            dinner=settings.meal_times["dinner"],
+            bedtime=settings.meal_times["bedtime"],
         ),
-        push_show_names=False,
-        lab_stale_months=6,
+        push_show_names=settings.push_show_names,
+        lab_stale_months=settings.lab_stale_months,
     )
 
 
@@ -33,6 +41,17 @@ def get_settings_route(
 def update_settings_route(
     payload: SettingsPayload,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> SettingsPayload:
-    """Update user settings (stub)."""
+    """Update the owner's persisted settings."""
+    settings = db.query(UserSettings).filter(UserSettings.user_id == current_user.id).first()
+    if settings is None:
+        settings = UserSettings(user_id=current_user.id)
+        db.add(settings)
+    settings.timezone = payload.timezone
+    settings.meal_times = payload.meal_times.model_dump()
+    settings.push_show_names = payload.push_show_names
+    settings.lab_stale_months = payload.lab_stale_months
+    db.commit()
+    db.refresh(settings)
     return payload

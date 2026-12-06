@@ -1,0 +1,33 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-02-15",
+    "doctor_name": "Dr. Ananya Sharma",
+    "clinic_name": "Lotus Health Clinic"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Dapagliflozin",
+        "strength": "500 mg",
+        "form": "tablet",
+        "frequency": "1-0-0",
+        "duration": "5 days",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Clotrimazole",
+        "strength": "1%",
+        "form": "cream",
+        "frequency": "1-1-1",
+        "duration": "30 days",
+        "timing": "After food"
+      }
+    }
+  ],
+  "lab_items": []
+}

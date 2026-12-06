@@ -9,7 +9,7 @@ from app.deps import get_db
 from app.schemas.common import PublicEmergencyResponse
 from app.schemas.emergency import ScanAlertResponse
 from app.security import get_client_ip, public_failure_blocker, rate_limiter
-from app.services import emergency_service
+from app.services import alerts_service, emergency_service
 
 router = APIRouter(tags=["public"])
 
@@ -36,22 +36,42 @@ def get_public_emergency(
 
 
 @router.post("/public/emergency/{token}/scan", response_model=ScanAlertResponse)
-def trigger_public_emergency_scan(token: str) -> ScanAlertResponse:
-    """Trigger scan alert email on first emergency page load (stub — Alerts task)."""
-    return ScanAlertResponse(
-        alert_event_id="alert-stub-1",
-        status="sent",
-        notified_at="2026-11-12T10:00:05Z",
-        contact_count=1,
-    )
+def trigger_public_emergency_scan(
+    token: str,
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> ScanAlertResponse:
+    """Trigger scan alert email on first emergency page load (respects 10-min cooldown)."""
+    ip = get_client_ip(request)
+    public_failure_blocker.check_blocked(ip)
+    rate_limiter.check(f"public-scan:{ip}", limit=20, window_seconds=60)
+
+    response = alerts_service.trigger_scan_alert(db, token, request, is_retry=False)
+    if response is None:
+        public_failure_blocker.record_failure(ip)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found",
+        )
+    return response
 
 
 @router.post("/public/emergency/{token}/retry-alert", response_model=ScanAlertResponse)
-def retry_public_emergency_alert(token: str) -> ScanAlertResponse:
-    """Retry a failed scan alert (stub — Alerts task)."""
-    return ScanAlertResponse(
-        alert_event_id="alert-stub-2",
-        status="sent",
-        notified_at="2026-11-12T10:01:00Z",
-        contact_count=1,
-    )
+def retry_public_emergency_alert(
+    token: str,
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> ScanAlertResponse:
+    """Retry a failed scan alert."""
+    ip = get_client_ip(request)
+    public_failure_blocker.check_blocked(ip)
+    rate_limiter.check(f"public-retry:{ip}", limit=10, window_seconds=60)
+
+    response = alerts_service.trigger_scan_alert(db, token, request, is_retry=True)
+    if response is None:
+        public_failure_blocker.record_failure(ip)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found",
+        )
+    return response

@@ -39,27 +39,28 @@ Base path `/api`. JSON in/out. `Authorization: Bearer <access_token>` unless mar
 {
   "id":"uuid","status":"needs_review","doc_type":"prescription","page_count":1,"ocr_method":"tesseract","is_handwritten":false,
   "header":{
-    "record_date":{"value":"2026-10-14","confidence":0.93,"flagged":false,"box":{"page":1,"x":0.62,"y":0.08,"w":0.2,"h":0.03}},
-    "doctor_name":{"value":"Dr. S. Rao","confidence":0.9,"flagged":false,"box":{}},
-    "clinic_name":{"value":"City Clinic","confidence":0.82,"flagged":false,"box":{}}
+    "record_date":{"value":"2026-10-14","confidence":0.93,"flagged":false,"status":"extracted","box":{"page":1,"x":0.62,"y":0.08,"w":0.2,"h":0.03}},
+    "doctor_name":{"value":"Dr. S. Rao","confidence":0.9,"flagged":false,"status":"extracted","box":{}},
+    "clinic_name":{"value":"City Clinic","confidence":0.82,"flagged":false,"status":"extracted","box":{}}
   },
   "items":[{"item_id":"tmp-1","kind":"prescription_item","fields":{
-    "drug_name":{"value":"Metformin","raw":"Metformln","confidence":0.71,"flagged":true,"suggestion":"Metformin","box":{}},
-    "strength":{"value":"500 mg","confidence":0.95,"flagged":false,"box":{}},
-    "frequency":{"value":"1-0-1","text":"Morning and night","confidence":0.9,"flagged":false,"box":{}},
-    "duration":{"value":"30 days","confidence":0.88,"flagged":false,"box":{}},
-    "timing":{"value":"After food","confidence":0.8,"flagged":false,"box":{}}}}],
+    "drug_name":{"value":"Metformin","raw":"Metformln","confidence":0.71,"flagged":true,"status":"needs_review","suggestion":"Metformin","box":{}},
+    "strength":{"value":"500 mg","confidence":0.95,"flagged":false,"status":"extracted","box":{}},
+    "frequency":{"value":"1-0-1","text":"Morning and night","confidence":0.9,"flagged":false,"status":"extracted","box":{}},
+    "duration":{"value":"30 days","confidence":0.88,"flagged":false,"status":"extracted","box":{}},
+    "timing":{"value":"After food","confidence":0.8,"flagged":false,"status":"extracted","box":{}}}}],
   "lab_items":[{"item_id":"tmp-2",
-    "test_name":{"value":"HbA1c","confidence":0.97,"flagged":false,"box":{}},
-    "value":{"value":"7.4","confidence":0.99,"flagged":false,"box":{}},
-    "unit":{"value":"%","confidence":0.9,"flagged":false,"box":{}},
-    "ref_range":{"value":"4.0-5.6","confidence":0.85,"flagged":false,"box":{}},
+    "test_name":{"value":"HbA1c","confidence":0.97,"flagged":false,"status":"extracted","box":{}},
+    "value":{"value":"7.4","confidence":0.99,"flagged":false,"status":"extracted","box":{}},
+    "unit":{"value":"%","confidence":0.9,"flagged":false,"status":"extracted","box":{}},
+    "ref_range":{"value":"4.0-5.6","confidence":0.85,"flagged":false,"status":"extracted","box":{}},
     "flag":"high"}],
   "warnings":["Page looked rotated; auto-corrected."]
 }
 ```
+Each field has `status: "extracted" | "needs_review" | "not_specified"`. An absent optional value has an empty `value`, null `confidence`, `flagged:false`, and `status:"not_specified"`; missing required values are flagged as `needs_review`.
 `reminder_defaults` item: `{record_id, drug_name, dose_text, start_date, end_date, as_needed, times:[ReminderTime]}`.
-For `is_handwritten=true` results every field has `flagged:true` and `confidence` is capped at 0.79 (see `05` section 10).
+For `is_handwritten=true` results every extracted field has `flagged:true` and `confidence` is capped at 0.79. Missing optional fields remain `not_specified` and unflagged (see `05` section 10).
 
 ## Timeline and labs (Member C)
 | Method & path | Notes |

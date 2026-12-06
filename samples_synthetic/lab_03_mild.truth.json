@@ -1,0 +1,46 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Routine Biochemistry Report",
+    "lab_name": "CareWell Clinical Laboratory",
+    "sample_date": "2022-07-13"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "Total Bilirubin",
+      "value": "1.4",
+      "unit": "mg/dL",
+      "ref_range": "0.2-1.2",
+      "flag": "high"
+    },
+    {
+      "test_name": "HDL Cholesterol",
+      "value": "37.1",
+      "unit": "mg/dL",
+      "ref_range": "40-60",
+      "flag": "low"
+    },
+    {
+      "test_name": "Calcium",
+      "value": "11.0",
+      "unit": "mg/dL",
+      "ref_range": "8.5-10.5",
+      "flag": "high"
+    },
+    {
+      "test_name": "Vitamin B12",
+      "value": "976.5",
+      "unit": "pg/mL",
+      "ref_range": "200-900",
+      "flag": "high"
+    },
+    {
+      "test_name": "Potassium",
+      "value": "4.3",
+      "unit": "mEq/L",
+      "ref_range": "3.5-5.1",
+      "flag": "normal"
+    }
+  ]
+}

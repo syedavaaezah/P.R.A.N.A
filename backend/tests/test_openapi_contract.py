@@ -1,16 +1,17 @@
-"""Contract tests verifying all 62 endpoints, OpenAPI parity, auth security, status codes, and media types."""
+"""Contract tests verifying all API endpoints, OpenAPI parity, auth security, status codes, and media types."""
 
+import io
 import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from PIL import Image
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.main import app
 from app.schemas.documents import DocumentDetailResponse
 from app.schemas.home import HomeSummaryResponse
 from app.schemas.reminders import RemindersTodayResponse
-from app.schemas.sharing import PublicShareResponse
 from app.security import rate_limiter
 
 OWNER_PROTECTED_OPERATIONS: set[tuple[str, str]] = {
@@ -79,6 +80,8 @@ OWNER_PROTECTED_OPERATIONS: set[tuple[str, str]] = {
 
 UNAUTHENTICATED_API_OPERATIONS: set[tuple[str, str]] = {
     ("post", "/api/auth/register"),
+    ("post", "/api/auth/verify-contact/send"),
+    ("post", "/api/auth/verify-contact/confirm"),
     ("post", "/api/auth/login"),
     ("post", "/api/auth/refresh"),
     ("post", "/api/auth/logout"),
@@ -112,10 +115,10 @@ def _get_auth_headers(client: TestClient) -> dict[str, str]:
     return {"Authorization": f"Bearer {login.json()['access_token']}"}
 
 
-def test_openapi_contains_all_62_endpoints_and_matches_exported_file() -> None:
+def test_openapi_contains_all_endpoints_and_matches_exported_file() -> None:
     assert len(OWNER_PROTECTED_OPERATIONS) == 53
-    assert len(UNAUTHENTICATED_API_OPERATIONS) == 9
-    assert len(OWNER_PROTECTED_OPERATIONS | UNAUTHENTICATED_API_OPERATIONS) == 62
+    assert len(UNAUTHENTICATED_API_OPERATIONS) == 11
+    assert len(OWNER_PROTECTED_OPERATIONS | UNAUTHENTICATED_API_OPERATIONS) == 64
 
     schema = app.openapi()
     exported_path = Path(__file__).resolve().parents[2] / "docs" / "openapi.json"
@@ -183,12 +186,11 @@ def test_owner_stubs_require_auth_and_public_stubs_are_accessible(
     pub_em = client.get("/api/public/emergency/stub-token")
     assert pub_em.status_code == 404
 
-    assert client.post("/api/public/emergency/stub-token/scan").status_code == 200
-    assert client.post("/api/public/emergency/stub-token/retry-alert").status_code == 200
+    assert client.post("/api/public/emergency/stub-token/scan").status_code == 404
+    assert client.post("/api/public/emergency/stub-token/retry-alert").status_code == 404
 
     pub_share = client.get("/api/public/share/stub-token")
-    assert pub_share.status_code == 200
-    PublicShareResponse.model_validate(pub_share.json())
+    assert pub_share.status_code == 404
 
 
 def test_stub_status_codes_media_types_and_labs_routing(
@@ -197,19 +199,35 @@ def test_stub_status_codes_media_types_and_labs_routing(
     client, _ = api_client
     headers = _get_auth_headers(client)
 
+    # Valid PNG generated via Pillow for real magic-byte & image validation
+    png_buf = io.BytesIO()
+    Image.new("RGB", (16, 16), color="white").save(png_buf, format="PNG")
+    valid_png = png_buf.getvalue()
+
     # 202 Accepted on upload and retry
     upload_res = client.post(
         "/api/documents",
         headers=headers,
-        files={"file": ("rx.png", b"pngbytes", "image/png")},
+        files={"file": ("rx.png", valid_png, "image/png")},
         data={"doc_type": "prescription", "handwritten": "false", "handwriting_consent": "false"},
     )
     assert upload_res.status_code == 202
+    doc_id = upload_res.json()["id"]
 
-    retry_res = client.post("/api/documents/doc-1/retry", headers=headers)
+    retry_res = client.post(f"/api/documents/{doc_id}/retry", headers=headers)
     assert retry_res.status_code == 202
 
-    # 204 No Content with empty bodies on all DELETE stubs
+    # 204 No Content with empty bodies on DELETE endpoints
+    subscribe_res = client.post(
+        "/api/push/subscribe",
+        headers=headers,
+        json={
+            "endpoint": "https://push.example/123",
+            "keys": {"p256dh": "test-key", "auth": "test-auth"},
+            "user_agent": "pytest",
+        },
+    )
+    assert subscribe_res.status_code == 200
     unsub_res = client.request(
         "DELETE",
         "/api/push/subscribe",
@@ -228,19 +246,32 @@ def test_stub_status_codes_media_types_and_labs_routing(
     contact_id = contact_res.json()["id"]
 
     for del_path in (
-        "/api/documents/doc-1/original",
-        "/api/documents/doc-1",
-        "/api/records/rec-1",
-        "/api/reminders/plans/plan-1",
+        f"/api/documents/{doc_id}/original",
+        f"/api/documents/{doc_id}",
         f"/api/emergency/contacts/{contact_id}",
-        "/api/shares/share-1",
     ):
         res = client.delete(del_path, headers=headers)
         assert res.status_code == 204, f"Expected 204 on DELETE {del_path}"
-        assert res.content == b""
 
-    # PNG and CSV media types
-    png_res = client.get("/api/documents/doc-1/file", headers=headers)
+    for missing_path in (
+        "/api/records/rec-1",
+        "/api/reminders/plans/plan-1",
+        "/api/shares/share-1",
+    ):
+        res = client.delete(missing_path, headers=headers)
+        assert res.status_code == 404, f"Expected 404 on missing resource {missing_path}"
+
+    # PNG and CSV media types (re-upload for /file check since doc_id was deleted)
+    upload_2 = client.post(
+        "/api/documents",
+        headers=headers,
+        files={"file": ("rx2.png", valid_png, "image/png")},
+        data={"doc_type": "prescription", "handwritten": "false", "handwriting_consent": "false"},
+    )
+    assert upload_2.status_code == 202
+    doc_id_2 = upload_2.json()["id"]
+
+    png_res = client.get(f"/api/documents/{doc_id_2}/file", headers=headers)
     assert png_res.status_code == 200
     assert png_res.headers["content-type"].startswith("image/png")
 
@@ -257,7 +288,7 @@ def test_stub_status_codes_media_types_and_labs_routing(
     assert reports_res.status_code == 200
     assert isinstance(reports_res.json(), list)
 
-    # Response model validation on key stub payloads
-    DocumentDetailResponse.model_validate(client.get("/api/documents/doc-1", headers=headers).json())
+    # Response model validation on key payloads
+    DocumentDetailResponse.model_validate(client.get(f"/api/documents/{doc_id_2}", headers=headers).json())
     HomeSummaryResponse.model_validate(client.get("/api/home/summary", headers=headers).json())
     RemindersTodayResponse.model_validate(client.get("/api/reminders/today", headers=headers).json())

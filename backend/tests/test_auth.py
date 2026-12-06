@@ -3,20 +3,19 @@
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from app.deps import get_db
+from app.models import AuditLog, Base, RefreshToken, UserSettings
+from app.routers.auth import router as auth_router
+from app.security import SlidingWindowRateLimiter, hash_token, rate_limiter
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
-
-from app.deps import get_db
-from app.models import AuditLog, Base, RefreshToken, UserSettings
-from app.routers.auth import router as auth_router
-from app.security import SlidingWindowRateLimiter, hash_token, rate_limiter
 
 
 @pytest.fixture()
@@ -188,6 +187,27 @@ def test_refresh_rotation_and_reuse_revokes_entire_family(
 
     # Even valid token_2 is now revoked
     client.cookies.set("refresh_token", token_2, path="/api/auth")
+    assert client.post("/api/auth/refresh").status_code == 401
+
+
+def test_expired_refresh_token_is_rejected(
+    auth_client: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, SessionMaker = auth_client
+    client.post("/api/auth/register", json=_register_payload())
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": "rohan@example.com", "password": "ValidPass123!"},
+    )
+    raw_refresh = login_res.cookies.get("refresh_token")
+    assert raw_refresh is not None
+
+    with SessionMaker() as db:
+        token_row = db.scalar(select(RefreshToken))
+        assert token_row is not None
+        token_row.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+        db.commit()
+
     assert client.post("/api/auth/refresh").status_code == 401
 
 

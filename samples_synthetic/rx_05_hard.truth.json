@@ -1,0 +1,55 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2026-03-16",
+    "doctor_name": "Dr. S. Rao",
+    "clinic_name": "Green Valley Hospital"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Furosemide",
+        "strength": "100 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "7 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Domperidone",
+        "strength": "40 mg",
+        "form": "tablet",
+        "frequency": "1-0-0",
+        "duration": "30 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Oseltamivir",
+        "strength": "250 mg",
+        "form": "capsule",
+        "frequency": "1-0-0",
+        "duration": "5 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Aspirin",
+        "strength": "100 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "5 days",
+        "timing": "Before food"
+      }
+    }
+  ],
+  "lab_items": []
+}

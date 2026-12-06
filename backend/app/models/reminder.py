@@ -110,6 +110,7 @@ class DoseLog(Base):
     snoozed_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     snooze_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     push_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    push_claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     late: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 

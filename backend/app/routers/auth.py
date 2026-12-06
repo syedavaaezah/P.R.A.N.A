@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, Request, Response, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -16,14 +16,35 @@ from app.schemas.auth import (
     RegisterRequest,
     RegisterResponse,
     UserSummary,
+    VerificationConfirmRequest,
+    VerificationConfirmResponse,
+    VerificationSendRequest,
+    VerificationSendResponse,
 )
 from app.security import get_client_ip, rate_limiter
-from app.services import auth_service
+from app.services import auth_service, verification_service
 
 router = APIRouter(tags=["auth"])
 
 REFRESH_COOKIE_NAME = "refresh_token"
 REFRESH_COOKIE_PATH = "/api/auth"
+
+
+@router.post("/auth/verify-contact/send", response_model=VerificationSendResponse)
+def send_verification_code(
+    payload: VerificationSendRequest,
+    request: Request,
+) -> VerificationSendResponse:
+    """Send a short-lived registration verification code."""
+    rate_limiter.check(f"verify-send:{get_client_ip(request)}", limit=5, window_seconds=60)
+    return VerificationSendResponse(**verification_service.send_code(payload.channel, payload.target))
+
+
+@router.post("/auth/verify-contact/confirm", response_model=VerificationConfirmResponse)
+def confirm_verification_code(payload: VerificationConfirmRequest) -> VerificationConfirmResponse:
+    """Confirm a registration code and issue a one-time verification token."""
+    result = verification_service.confirm_code(payload.channel, payload.target, payload.code)
+    return VerificationConfirmResponse(**result)
 
 
 def _set_refresh_cookie(response: Response, raw_refresh: str) -> None:
@@ -64,6 +85,21 @@ def register(
 ) -> RegisterResponse:
     """Register a new patient account (rate-limited 10/min/IP)."""
     rate_limiter.check(f"register:{get_client_ip(request)}", limit=10, window_seconds=60)
+    if payload.verification_token is not None:
+        if not verification_service.consume_token_for_registration(
+            payload.verification_token,
+            str(payload.email),
+            payload.phone,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid or expired verification token",
+            )
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Contact verification is required",
+        )
     user = auth_service.register_user(db, payload)
     return RegisterResponse(user=UserSummary.model_validate(user))
 

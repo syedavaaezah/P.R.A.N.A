@@ -1,10 +1,13 @@
 """FastAPI application entrypoint, middleware, logging redaction, and health check."""
 
+import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import get_settings
 from app.routers import (
@@ -44,10 +47,45 @@ def create_app() -> FastAPI:
     configure_logging()
     settings = get_settings()
 
+    @asynccontextmanager
+    async def lifespan(application: FastAPI):
+        stop_event = asyncio.Event()
+        try:
+            from app.db import SessionLocal
+            from app.services.documents_service import recover_stuck_document_processing
+            recovery_db = SessionLocal()
+            try:
+                recover_stuck_document_processing(recovery_db)
+            finally:
+                recovery_db.close()
+        except (SQLAlchemyError, OSError, RuntimeError):
+            logging.getLogger("app").exception("OCR stuck-job recovery failed")
+        async def reminder_loop() -> None:
+            while not stop_event.is_set():
+                try:
+                    from app.db import SessionLocal
+                    from app.services.push_service import deliver_due_reminders
+                    db = SessionLocal()
+                    try:
+                        await asyncio.to_thread(deliver_due_reminders, db)
+                    finally:
+                        db.close()
+                except (SQLAlchemyError, RuntimeError, OSError):
+                    logging.getLogger("app").exception("Reminder Web Push delivery failed")
+                try:
+                    await asyncio.wait_for(stop_event.wait(), timeout=60)
+                except TimeoutError:
+                    pass
+        task = asyncio.create_task(reminder_loop())
+        yield
+        stop_event.set()
+        await task
+
     application = FastAPI(
         title="PRANA API",
         version="0.1.0",
         openapi_url="/openapi.json",
+        lifespan=lifespan,
     )
 
     application.add_middleware(

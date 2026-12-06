@@ -1,98 +1,72 @@
-"""Doctor sharing router stubs matching spec 04_API.md."""
+"""Doctor sharing router matching spec 04_API.md."""
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from sqlalchemy.orm import Session
 
-from app.deps import get_current_user
+from app.deps import get_current_user, get_db
 from app.models.user import User
-from app.schemas.records_labs import LabSeriesPoint, RecordItem
 from app.schemas.sharing import (
-    PublicShareLabSeries,
     PublicShareResponse,
     ShareCreateRequest,
     ShareCreateResponse,
     ShareListItem,
 )
+from app.security import get_client_ip, public_failure_blocker, rate_limiter
+from app.services import sharing_service
 
 router = APIRouter(tags=["sharing"])
 
 
-@router.post("/shares", response_model=ShareCreateResponse)
+@router.post("/shares", response_model=ShareCreateResponse, status_code=status.HTTP_201_CREATED)
 def create_share_link(
     payload: ShareCreateRequest,
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> ShareCreateResponse:
-    """Create a scoped doctor share link (stub)."""
-    return ShareCreateResponse(
-        id="share-stub-1",
-        url="http://localhost:5173/s/stub-share-token",
-    )
+    """Create a scoped doctor share link for confirmed records."""
+    return sharing_service.create_share_link(db, current_user, payload, request)
 
 
 @router.get("/shares", response_model=list[ShareListItem])
 def list_share_links(
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> list[ShareListItem]:
-    """List owner's doctor share links (stub)."""
-    return [
-        ShareListItem(
-            id="share-stub-1",
-            label="Cardiology Follow-up",
-            record_count=2,
-            created_at="2026-11-12T10:00:00Z",
-            expires_at="2026-11-19T10:00:00Z",
-            view_count=1,
-            status="active",
-        )
-    ]
+    """List owner's doctor share links."""
+    return sharing_service.list_share_links(db, current_user)
 
 
 @router.delete("/shares/{share_id}", status_code=status.HTTP_204_NO_CONTENT)
 def revoke_share_link(
     share_id: str,
+    request: Request,
     current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
 ) -> Response:
-    """Revoke a doctor share link (stub)."""
+    """Revoke a doctor share link immediately."""
+    sharing_service.revoke_share_link(db, current_user, share_id, request)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/public/share/{token}", response_model=PublicShareResponse)
-def get_public_share(token: str) -> PublicShareResponse:
-    """Public doctor view for a share link (stub, unauthenticated)."""
-    return PublicShareResponse(
-        first_name="Rohan",
-        age=34,
-        expires_at="2026-11-19T10:00:00Z",
-        records=[
-            RecordItem(
-                id="record-stub-1",
-                document_id="doc-stub-1",
-                record_type="prescription_item",
-                record_date="2026-10-14",
-                doctor_name="Dr. S. Rao",
-                clinic_name="City Clinic",
-                fields={"drug_name": "Metformin", "strength": "500 mg"},
-                confirmed=True,
-                edited_by_user=False,
-                original_retained=True,
-            )
-        ],
-        lab_series=[
-            PublicShareLabSeries(
-                test_key="hba1c",
-                display_name="HbA1c",
-                unit="%",
-                ref_low=4.0,
-                ref_high=5.6,
-                points=[
-                    LabSeriesPoint(
-                        date="2026-10-14",
-                        value=7.4,
-                        flag="high",
-                        document_id="doc-stub-2",
-                    )
-                ],
-            )
-        ],
-    )
+def get_public_share(
+    token: str,
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> PublicShareResponse:
+    """Public doctor view for a scoped, active share link (unauthenticated)."""
+    ip = get_client_ip(request)
+    public_failure_blocker.check_blocked(ip)
+    rate_limiter.check(f"public-share:{ip}", limit=30, window_seconds=60)
+
+    response = sharing_service.get_public_share_by_token(db, token, request)
+    if response is None:
+        public_failure_blocker.record_failure(ip)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found",
+        )
+    return response

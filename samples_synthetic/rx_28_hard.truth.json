@@ -1,0 +1,55 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2022-03-28",
+    "doctor_name": "Dr. S. Rao",
+    "clinic_name": "Sunrise Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Valproic Acid",
+        "strength": "100 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "15 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Sitagliptin",
+        "strength": "50 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "30 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Clarithromycin",
+        "strength": "500 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "30 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Nebivolol",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "OD",
+        "duration": "15 days",
+        "timing": "With food"
+      }
+    }
+  ],
+  "lab_items": []
+}

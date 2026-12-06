@@ -1,0 +1,66 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-02-26",
+    "doctor_name": "Dr. Priya Nair",
+    "clinic_name": "Metro Care Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Dexamethasone",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "0-0-1",
+        "duration": "15 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Voglibose",
+        "strength": "100 mg",
+        "form": "tablet",
+        "frequency": "1-0-0",
+        "duration": "5 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Lorazepam",
+        "strength": "10 mg",
+        "form": "tablet",
+        "frequency": "OD",
+        "duration": "10 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ramipril",
+        "strength": "500 mg",
+        "form": "tablet",
+        "frequency": "1-0-1",
+        "duration": "7 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Diclofenac",
+        "strength": "40 mg",
+        "form": "tablet",
+        "frequency": "1-0-1",
+        "duration": "7 days",
+        "timing": "After food"
+      }
+    }
+  ],
+  "lab_items": []
+}

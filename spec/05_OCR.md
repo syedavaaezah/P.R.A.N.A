@@ -71,11 +71,11 @@ Choose the higher score; if both are low (<3) the type is `unknown` → the UI a
 - or the top dictionary fuzzy match (≥85) among the first 1–3 tokens.
 Extract from the same line plus the continuation line directly below it (indented or lacking a bullet):
 - Strength: `\d+(\.\d+)?\s?(mg|mcg|µg|g|ml|IU|%)(/\d+\s?ml)?`
-- Frequency: `\b[0-3]\s?[-–]\s?[0-3]\s?[-–]\s?[0-3](\s?[-–]\s?[0-3])?\b` (normalise the dashes), or the codes `OD|QD|BD|BID|TDS|TID|QID|HS|SOS|PRN|STAT` → a map to text (OD = once daily, BD = twice daily, TDS = thrice daily, QID = four times daily, HS = at bedtime, SOS = if needed), or words ("twice daily", "once a day", "1 tab thrice").
+- Frequency: `\b[0-3]\s?[-–]\s?[0-3]\s?[-–]\s?[0-3](\s?[-–]\s?[0-3])?\b` (normalise the dashes), or the codes `OD|QD|BD|BID|TDS|TID|QID|HS|SOS|PRN|STAT` → a map to text (OD = once daily, BD = twice daily, TDS = thrice daily, QID = four times daily, HS = at bedtime, SOS = if needed), or common natural-language instructions ("twice daily", "two times a day", "once a day", "three times daily", "at bedtime", "as needed"). Natural-language daily frequencies use the review UI's numeric convention (`1-0-0`, `1-0-1`, `1-1-1`); bedtime and as-needed use `HS` and `SOS`.
 - Duration: `(x|for)\s*\d+\s*(days?|d|weeks?|wks?|months?)` or `\d+\s*(days?|weeks?)`.
 - Timing: `before food|after food|with food|empty stomach|bedtime|morning|night` (map OCR variants by fuzzy ≥85).
 - Form: from the prefix (Tab → tablet, etc.).
-Never invent a missing field: leave empty with confidence 0 and flag it if the field is **required** (drug name, strength).
+Never invent a missing field. Missing optional fields have an empty value, `status: "not_specified"`, null confidence and no review flag. Missing required fields (drug name, strength) have `status: "needs_review"` and remain flagged; they must be supplied before confirmation.
 
 **Drug correction:** take the extracted name, strip the dose and the form words; match with RapidFuzz `process.extractOne(name, all_names_and_brands, scorer=fuzz.WRatio)`.
 - score ≥ 92 → accept the dictionary spelling, confidence from OCR only;
@@ -94,9 +94,9 @@ Never replace the text silently when the match is < 92.
 - Sample/report date: label-based (`Collected|Sample Date|Reported|Date`), prefer the collection date.
 
 ## 3. Confidence and flagging (`confidence.py`)
-For each field: `ocr_conf = mean(word_conf)/100` over its words (1.0 for text-layer words).
+For each extracted field: `ocr_conf = mean(word_conf)/100` over its words (1.0 for text-layer words). A field absent from the source has null confidence, not zero.
 `confidence = ocr_conf × parse_factor`, where `parse_factor` is: 1.0 if the strict regex matched; 0.85 if only a fallback matched; 0.7 if inferred from position; for drug names: also `min(…, dict_score/100)` when the dictionary score is <92.
-**Flag a field if** any of the following hold: confidence < **0.80**; a required field is missing; the numeric sanity check fails; value vs the printed flag disagree; a drug name isn't matched ≥92; the date is ambiguous (day ≤ 12 and month ≤ 12 with a different parse as month-first, and no month name).
+Every field has a status: `extracted` for a confident identified value, `needs_review` for an uncertain/incorrectly parsed value or a missing required value, and `not_specified` for absent optional information. **Flag a field if** any of the following hold: confidence < **0.80**; a required field is missing; the numeric sanity check fails; value vs the printed flag disagree; a drug name isn't matched ≥92; the date is ambiguous (day ≤ 12 and month ≤ 12 with a different parse as month-first, and no month name). Missing optional fields are not flagged.
 The threshold is a config constant `FLAG_THRESHOLD = 0.80`, to be tuned with the evaluation harness so that the **silent error rate** (wrong but unflagged) is under 2%.
 Everything starts unconfirmed. Even if nothing is flagged, the patient presses **Confirm record**.
 
@@ -176,7 +176,7 @@ Don't call any external OCR/AI API **except Google Cloud Vision for handwritten 
 4. The same whitelist and data-minimisation rules as section 4a apply. Do not store the Vision response; keep it in memory for the request only (`DEBUG_OCR=true` development exception, as before).
 
 ### 10.4 Flagging (stricter than printed)
-- For handwritten documents **every extracted field is `flagged:true`**, whatever its confidence. Reported `confidence` is capped at **0.79** so the UI never shows a handwritten value as "sure".
+- For handwritten documents **every extracted field is `flagged:true`**, whatever its confidence. Reported `confidence` is capped at **0.79** so the UI never shows a handwritten value as "sure". Missing optional fields remain `not_specified` and are not flagged.
 - The review screen shows the banner "Handwriting reading is less accurate. Please check every field."
 - `PUT /documents/{id}/confirm` requires `checked_all:true` for handwritten documents.
 - Reminders created from a handwritten prescription show the extra line "This came from handwriting. Please check the doses."

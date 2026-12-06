@@ -1,0 +1,33 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-01-26",
+    "doctor_name": "Dr. Rajesh Kulkarni",
+    "clinic_name": "Sunrise Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Aspirin",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "10 days",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Aceclofenac",
+        "strength": "50 mg",
+        "form": "tablet",
+        "frequency": "OD",
+        "duration": "2 weeks",
+        "timing": "With food"
+      }
+    }
+  ],
+  "lab_items": []
+}

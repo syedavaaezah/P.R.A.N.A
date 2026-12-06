@@ -1,0 +1,44 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-05-22",
+    "doctor_name": "Dr. S. Rao",
+    "clinic_name": "Sunrise Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Vitamin B12",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "2 weeks",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Fenofibrate",
+        "strength": "500 mg",
+        "form": "tablet",
+        "frequency": "OD",
+        "duration": "30 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Pantoprazole",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "0-0-1",
+        "duration": "30 days",
+        "timing": "After food"
+      }
+    }
+  ],
+  "lab_items": []
+}

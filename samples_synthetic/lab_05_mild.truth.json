@@ -1,0 +1,53 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Routine Biochemistry Report",
+    "lab_name": "Precision Pathology Lab",
+    "sample_date": "2022-06-20"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "LDL Cholesterol",
+      "value": "73.0",
+      "unit": "mg/dL",
+      "ref_range": "0-100",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Post-Prandial Glucose",
+      "value": "80.8",
+      "unit": "mg/dL",
+      "ref_range": "70-140",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Calcium",
+      "value": "9.6",
+      "unit": "mg/dL",
+      "ref_range": "8.5-10.5",
+      "flag": "normal"
+    },
+    {
+      "test_name": "ESR",
+      "value": "7.3",
+      "unit": "mm/hr",
+      "ref_range": "0-20",
+      "flag": "normal"
+    },
+    {
+      "test_name": "T4",
+      "value": "10.0",
+      "unit": "ug/dL",
+      "ref_range": "4.5-12",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Fasting Glucose",
+      "value": "79.7",
+      "unit": "mg/dL",
+      "ref_range": "70-100",
+      "flag": "normal"
+    }
+  ]
+}

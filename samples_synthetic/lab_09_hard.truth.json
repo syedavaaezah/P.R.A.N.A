@@ -1,0 +1,53 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Diabetes & Lipid Profile",
+    "lab_name": "Metro Diagnostics Laboratory",
+    "sample_date": "2026-01-15"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "Potassium",
+      "value": "5.4",
+      "unit": "mEq/L",
+      "ref_range": "3.5-5.1",
+      "flag": "high"
+    },
+    {
+      "test_name": "Blood Urea",
+      "value": "10.9",
+      "unit": "mg/dL",
+      "ref_range": "15-40",
+      "flag": "low"
+    },
+    {
+      "test_name": "Total Bilirubin",
+      "value": "0.6",
+      "unit": "mg/dL",
+      "ref_range": "0.2-1.2",
+      "flag": "normal"
+    },
+    {
+      "test_name": "ALT (SGPT)",
+      "value": "41.5",
+      "unit": "U/L",
+      "ref_range": "7-56",
+      "flag": "normal"
+    },
+    {
+      "test_name": "AST (SGOT)",
+      "value": "21.3",
+      "unit": "U/L",
+      "ref_range": "10-40",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Fasting Glucose",
+      "value": "79.8",
+      "unit": "mg/dL",
+      "ref_range": "70-100",
+      "flag": "normal"
+    }
+  ]
+}

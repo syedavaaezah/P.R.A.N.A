@@ -1,0 +1,66 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2022-05-16",
+    "doctor_name": "Dr. Priya Nair",
+    "clinic_name": "Metro Care Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Nitrofurantoin",
+        "strength": "10 mg",
+        "form": "tablet",
+        "frequency": "BD",
+        "duration": "30 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Sulfasalazine",
+        "strength": "250 mg",
+        "form": "tablet",
+        "frequency": "0-0-1",
+        "duration": "30 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Nitroglycerin",
+        "strength": "10 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "15 days",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Lisinopril",
+        "strength": "500 mg",
+        "form": "tablet",
+        "frequency": "BD",
+        "duration": "2 weeks",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Sertraline",
+        "strength": "40 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "7 days",
+        "timing": "With food"
+      }
+    }
+  ],
+  "lab_items": []
+}

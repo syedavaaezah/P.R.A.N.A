@@ -1,0 +1,55 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2025-02-15",
+    "doctor_name": "Dr. S. Rao",
+    "clinic_name": "Sunrise Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Salbutamol",
+        "strength": "200 mcg",
+        "form": "inhaler",
+        "frequency": "HS",
+        "duration": "5 days",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Budesonide",
+        "strength": "100 mcg",
+        "form": "inhaler",
+        "frequency": "1-0-1",
+        "duration": "30 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Cetirizine",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "5 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Azithromycin",
+        "strength": "50 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "15 days",
+        "timing": "Bedtime"
+      }
+    }
+  ],
+  "lab_items": []
+}

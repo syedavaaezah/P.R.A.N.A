@@ -1,0 +1,66 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-04-25",
+    "doctor_name": "Dr. Kavita Iyer",
+    "clinic_name": "Green Valley Hospital"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Amoxicillin",
+        "strength": "40 mg",
+        "form": "capsule",
+        "frequency": "TDS",
+        "duration": "5 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ursodeoxycholic Acid",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "15 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Valproic Acid",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "1-0-0",
+        "duration": "7 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Moxifloxacin Eye Drops",
+        "strength": "0.5%",
+        "form": "drops",
+        "frequency": "HS",
+        "duration": "5 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Levetiracetam",
+        "strength": "10 mg",
+        "form": "tablet",
+        "frequency": "1-0-1",
+        "duration": "15 days",
+        "timing": "Before food"
+      }
+    }
+  ],
+  "lab_items": []
+}

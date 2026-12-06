@@ -1,0 +1,66 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2025-07-19",
+    "doctor_name": "Dr. Kavita Iyer",
+    "clinic_name": "Aarogya Nursing Home"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Sacubitril-Valsartan",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "10 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Dexamethasone",
+        "strength": "500 mg",
+        "form": "tablet",
+        "frequency": "HS",
+        "duration": "2 weeks",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Prazosin",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "1-0-0",
+        "duration": "15 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Hydroxyurea",
+        "strength": "20 mg",
+        "form": "capsule",
+        "frequency": "1-1-1",
+        "duration": "7 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Topiramate",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "1-0-1",
+        "duration": "15 days",
+        "timing": "Before food"
+      }
+    }
+  ],
+  "lab_items": []
+}

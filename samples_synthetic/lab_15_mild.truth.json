@@ -1,0 +1,53 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Complete Health Checkup Report",
+    "lab_name": "Precision Pathology Lab",
+    "sample_date": "2023-06-27"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "Total Bilirubin",
+      "value": "0.9",
+      "unit": "mg/dL",
+      "ref_range": "0.2-1.2",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Potassium",
+      "value": "3.2",
+      "unit": "mEq/L",
+      "ref_range": "3.5-5.1",
+      "flag": "low"
+    },
+    {
+      "test_name": "Alkaline Phosphatase",
+      "value": "18.8",
+      "unit": "U/L",
+      "ref_range": "44-147",
+      "flag": "low"
+    },
+    {
+      "test_name": "T4",
+      "value": "10.1",
+      "unit": "ug/dL",
+      "ref_range": "4.5-12",
+      "flag": "normal"
+    },
+    {
+      "test_name": "HDL Cholesterol",
+      "value": "56.0",
+      "unit": "mg/dL",
+      "ref_range": "40-60",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Platelet Count",
+      "value": "3.3",
+      "unit": "lakh/mcL",
+      "ref_range": "1.5-4.5",
+      "flag": "normal"
+    }
+  ]
+}

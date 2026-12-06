@@ -1,0 +1,55 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2022-06-24",
+    "doctor_name": "Dr. S. Rao",
+    "clinic_name": "City Care Clinic"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ezetimibe",
+        "strength": "100 mg",
+        "form": "tablet",
+        "frequency": "1-0-0",
+        "duration": "2 weeks",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Levothyroxine",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "5 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Moxifloxacin Eye Drops",
+        "strength": "1%",
+        "form": "drops",
+        "frequency": "1-1-1",
+        "duration": "2 weeks",
+        "timing": "After food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Rifaximin",
+        "strength": "10 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "10 days",
+        "timing": "After food"
+      }
+    }
+  ],
+  "lab_items": []
+}

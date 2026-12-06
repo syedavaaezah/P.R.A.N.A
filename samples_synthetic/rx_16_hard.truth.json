@@ -1,0 +1,44 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2024-06-23",
+    "doctor_name": "Dr. Vikram Mehta",
+    "clinic_name": "Metro Care Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Rabeprazole",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "1-0-1",
+        "duration": "7 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Cetirizine",
+        "strength": "500 mg",
+        "form": "tablet",
+        "frequency": "1-0-1",
+        "duration": "2 weeks",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Lisinopril",
+        "strength": "20 mg",
+        "form": "tablet",
+        "frequency": "TDS",
+        "duration": "15 days",
+        "timing": "With food"
+      }
+    }
+  ],
+  "lab_items": []
+}

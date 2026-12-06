@@ -1,0 +1,55 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2022-04-23",
+    "doctor_name": "Dr. Vikram Mehta",
+    "clinic_name": "Lotus Health Clinic"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Cefixime",
+        "strength": "40 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "7 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Febuxostat",
+        "strength": "100 mg",
+        "form": "tablet",
+        "frequency": "OD",
+        "duration": "5 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Desloratadine",
+        "strength": "100 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "10 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Omeprazole",
+        "strength": "100 mg",
+        "form": "capsule",
+        "frequency": "1-0-0",
+        "duration": "2 weeks",
+        "timing": "Before food"
+      }
+    }
+  ],
+  "lab_items": []
+}

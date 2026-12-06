@@ -1,0 +1,46 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Routine Biochemistry Report",
+    "lab_name": "Central Pathology Centre",
+    "sample_date": "2024-06-22"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "HbA1c",
+      "value": "3.8",
+      "unit": "%",
+      "ref_range": "4-5.6",
+      "flag": "low"
+    },
+    {
+      "test_name": "HDL Cholesterol",
+      "value": "65.3",
+      "unit": "mg/dL",
+      "ref_range": "40-60",
+      "flag": "high"
+    },
+    {
+      "test_name": "Sodium",
+      "value": "142.3",
+      "unit": "mEq/L",
+      "ref_range": "135-145",
+      "flag": "normal"
+    },
+    {
+      "test_name": "T4",
+      "value": "12.7",
+      "unit": "ug/dL",
+      "ref_range": "4.5-12",
+      "flag": "high"
+    },
+    {
+      "test_name": "RBC Count",
+      "value": "5.0",
+      "unit": "million/mcL",
+      "ref_range": "4-5.8",
+      "flag": "normal"
+    }
+  ]
+}

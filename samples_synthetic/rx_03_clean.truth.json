@@ -1,0 +1,33 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-08-25",
+    "doctor_name": "Dr. Rajesh Kulkarni",
+    "clinic_name": "Sunrise Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Duloxetine",
+        "strength": "100 mg",
+        "form": "capsule",
+        "frequency": "1-1-1",
+        "duration": "2 weeks",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Sumatriptan",
+        "strength": "10 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "5 days",
+        "timing": "With food"
+      }
+    }
+  ],
+  "lab_items": []
+}

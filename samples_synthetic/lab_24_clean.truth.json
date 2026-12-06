@@ -1,0 +1,39 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Diabetes & Lipid Profile",
+    "lab_name": "Apollo Health Diagnostics",
+    "sample_date": "2025-10-13"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "HbA1c",
+      "value": "3.6",
+      "unit": "%",
+      "ref_range": "4-5.6",
+      "flag": "low"
+    },
+    {
+      "test_name": "Vitamin D",
+      "value": "117.7",
+      "unit": "ng/mL",
+      "ref_range": "30-100",
+      "flag": "high"
+    },
+    {
+      "test_name": "Total Bilirubin",
+      "value": "1.4",
+      "unit": "mg/dL",
+      "ref_range": "0.2-1.2",
+      "flag": "high"
+    },
+    {
+      "test_name": "ALT (SGPT)",
+      "value": "23.6",
+      "unit": "U/L",
+      "ref_range": "7-56",
+      "flag": "normal"
+    }
+  ]
+}

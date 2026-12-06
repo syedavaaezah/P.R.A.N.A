@@ -1,0 +1,33 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2026-10-20",
+    "doctor_name": "Dr. Kavita Iyer",
+    "clinic_name": "Green Valley Hospital"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Cefixime",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "1-1-1",
+        "duration": "10 days",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ondansetron",
+        "strength": "650 mg",
+        "form": "tablet",
+        "frequency": "1-0-0",
+        "duration": "15 days",
+        "timing": "With food"
+      }
+    }
+  ],
+  "lab_items": []
+}

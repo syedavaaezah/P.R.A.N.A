@@ -1,0 +1,46 @@
+{
+  "doc_type": "lab_report",
+  "header": {
+    "report_name": "Diabetes & Lipid Profile",
+    "lab_name": "Apollo Health Diagnostics",
+    "sample_date": "2022-05-27"
+  },
+  "items": [],
+  "lab_items": [
+    {
+      "test_name": "Total Bilirubin",
+      "value": "0.4",
+      "unit": "mg/dL",
+      "ref_range": "0.2-1.2",
+      "flag": "normal"
+    },
+    {
+      "test_name": "Uric Acid",
+      "value": "4.7",
+      "unit": "mg/dL",
+      "ref_range": "3.5-7.2",
+      "flag": "normal"
+    },
+    {
+      "test_name": "RBC Count",
+      "value": "3.6",
+      "unit": "million/mcL",
+      "ref_range": "4-5.8",
+      "flag": "low"
+    },
+    {
+      "test_name": "Platelet Count",
+      "value": "1.1",
+      "unit": "lakh/mcL",
+      "ref_range": "1.5-4.5",
+      "flag": "low"
+    },
+    {
+      "test_name": "Post-Prandial Glucose",
+      "value": "122.6",
+      "unit": "mg/dL",
+      "ref_range": "70-140",
+      "flag": "normal"
+    }
+  ]
+}

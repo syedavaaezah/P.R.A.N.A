@@ -1,0 +1,66 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2023-08-26",
+    "doctor_name": "Dr. Priya Nair",
+    "clinic_name": "Sunrise Medical Centre"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Rabeprazole",
+        "strength": "10 mg",
+        "form": "tablet",
+        "frequency": "0-0-1",
+        "duration": "5 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Insulin Aspart",
+        "strength": "100 mg",
+        "form": "injection",
+        "frequency": "1-0-0",
+        "duration": "10 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Metformin",
+        "strength": "500 mg",
+        "form": "tablet",
+        "frequency": "1-0-1",
+        "duration": "5 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ursodeoxycholic Acid",
+        "strength": "250 mg",
+        "form": "tablet",
+        "frequency": "1-0-0",
+        "duration": "10 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Xylometazoline",
+        "strength": "0.5%",
+        "form": "drops",
+        "frequency": "0-0-1",
+        "duration": "10 days",
+        "timing": "Bedtime"
+      }
+    }
+  ],
+  "lab_items": []
+}

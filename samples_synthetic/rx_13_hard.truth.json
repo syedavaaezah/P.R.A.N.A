@@ -1,0 +1,66 @@
+{
+  "doc_type": "prescription",
+  "header": {
+    "record_date": "2026-04-21",
+    "doctor_name": "Dr. S. Rao",
+    "clinic_name": "Aarogya Nursing Home"
+  },
+  "items": [
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Amoxicillin",
+        "strength": "250 mg",
+        "form": "capsule",
+        "frequency": "1-0-0",
+        "duration": "30 days",
+        "timing": "Before food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Epinephrine",
+        "strength": "20 mg",
+        "form": "injection",
+        "frequency": "TDS",
+        "duration": "5 days",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Ispaghula Husk",
+        "strength": "10 g",
+        "form": "powder",
+        "frequency": "0-0-1",
+        "duration": "2 weeks",
+        "timing": "With food"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Oseltamivir",
+        "strength": "500 mg",
+        "form": "capsule",
+        "frequency": "OD",
+        "duration": "2 weeks",
+        "timing": "Bedtime"
+      }
+    },
+    {
+      "kind": "prescription_item",
+      "fields": {
+        "drug_name": "Duloxetine",
+        "strength": "100 mg",
+        "form": "capsule",
+        "frequency": "TDS",
+        "duration": "2 weeks",
+        "timing": "With food"
+      }
+    }
+  ],
+  "lab_items": []
+}

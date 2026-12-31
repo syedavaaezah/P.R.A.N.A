@@ -6,6 +6,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.config import get_settings
+from app.db import normalize_database_url
 from app.models import Base
 
 config = context.config
@@ -18,7 +19,7 @@ target_metadata = Base.metadata
 
 def get_database_url() -> str:
     """Resolve database URL from PRANA application settings."""
-    return get_settings().DATABASE_URL
+    return normalize_database_url(get_settings().DATABASE_URL)
 
 
 def run_migrations_offline() -> None:

@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { UserProfile, UserSettings } from '../api/types';
-import { USE_MOCKS, api, setAccessToken, setOnUnauthorized } from '../api/client';
+import { API_BASE_URL, USE_MOCKS, api, setAccessToken, setOnUnauthorized } from '../api/client';
 import { DEFAULT_MEAL_TIMES } from './reminders';
 
 interface AuthContextValue {
@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       // Attempt silent refresh using HttpOnly cookie on initial load
-      const res = await fetch('/api/auth/refresh', {
+      const res = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
       });

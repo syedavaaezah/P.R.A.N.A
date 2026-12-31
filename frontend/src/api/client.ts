@@ -41,6 +41,7 @@ import { FIRST_AID_GUIDANCE } from './firstAidGuidance';
 import { resolveReminderTime } from '../lib/reminders';
 
 export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true';
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
 // Access token lives ONLY in memory (never localStorage or sessionStorage).
 let accessToken: string | null = null;
@@ -75,7 +76,7 @@ async function refreshAccessToken(): Promise<string | null> {
   if (refreshPromise) return refreshPromise;
   refreshPromise = (async () => {
     try {
-      const res = await fetch('/api/auth/refresh', {
+      const res = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
       });
@@ -110,7 +111,7 @@ async function request<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_BASE_URL}/api${path}`, {
     ...rest,
     headers,
     credentials: 'include',
@@ -163,12 +164,12 @@ export async function fetchAuthenticatedBlobUrl(path: string): Promise<string> {
 
   const headers = new Headers();
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-  let res = await fetch(`/api${path}`, { headers, credentials: 'include' });
+  let res = await fetch(`${API_BASE_URL}/api${path}`, { headers, credentials: 'include' });
   if (res.status === 401) {
     const newToken = await refreshAccessToken();
     if (newToken) {
       headers.set('Authorization', `Bearer ${newToken}`);
-      res = await fetch(`/api${path}`, { headers, credentials: 'include' });
+      res = await fetch(`${API_BASE_URL}/api${path}`, { headers, credentials: 'include' });
     }
   }
   if (!res.ok) throw new ApiError(res.status, 'Could not load file');

@@ -1,6 +1,6 @@
 """Enforce at most one active QR token per user via partial unique index.
 
-Revision ID: 0003_qr_tokens_one_active_per_user
+Revision ID: 0003_qr_one_active_per_user
 Revises: 0002_audit_log_standard_index
 Create Date: 2026-12-02
 
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = "0003_qr_tokens_one_active_per_user"
+revision: str = "0003_qr_one_active_per_user"
 down_revision: Union[str, None] = "0002_audit_log_standard_index"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None

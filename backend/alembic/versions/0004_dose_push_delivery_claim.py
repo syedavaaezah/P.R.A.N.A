@@ -1,7 +1,7 @@
 """Add a short-lived Web Push delivery claim field for restart and concurrency recovery.
 
 Revision ID: 0004_dose_push_delivery_claim
-Revises: 0003_qr_tokens_one_active_per_user
+Revises: 0003_qr_one_active_per_user
 Create Date: 2026-12-04
 """
 
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 revision: str = "0004_dose_push_delivery_claim"
-down_revision: Union[str, None] = "0003_qr_tokens_one_active_per_user"
+down_revision: Union[str, None] = "0003_qr_one_active_per_user"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

@@ -90,7 +90,7 @@ def create_app() -> FastAPI:
 
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=[settings.FRONTEND_ORIGIN],
+        allow_origins=settings.allowed_frontend_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
@@ -153,12 +153,13 @@ def create_app() -> FastAPI:
                 "form-action 'self'"
             )
         else:
+            connect_origins = " ".join(settings.allowed_frontend_origins)
             response.headers["Content-Security-Policy"] = (
                 "default-src 'self'; "
                 "img-src 'self' data:; "
                 "style-src 'self' 'unsafe-inline'; "
                 "script-src 'self'; "
-                f"connect-src 'self' {settings.FRONTEND_ORIGIN}; "
+                f"connect-src 'self' {connect_origins}; "
                 "frame-ancestors 'none'; "
                 "base-uri 'self'; "
                 "form-action 'self'"

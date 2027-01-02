@@ -207,6 +207,41 @@ def test_cors_allows_configured_origin_and_blocks_others(main_client: TestClient
     assert "access-control-allow-origin" not in disallowed.headers
 
 
+def test_cors_supports_comma_separated_frontend_origins(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.config import get_settings
+    from app.main import create_app
+
+    monkeypatch.setenv(
+        "FRONTEND_ORIGIN",
+        "https://p-r-a-n-a-iota.vercel.app, https://prana-ten-flame.vercel.app/",
+    )
+    get_settings.cache_clear()
+    try:
+        client = TestClient(create_app())
+        for origin in (
+            "https://p-r-a-n-a-iota.vercel.app",
+            "https://prana-ten-flame.vercel.app",
+        ):
+            res = client.options(
+                "/api/auth/login",
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "Authorization, Content-Type",
+                },
+            )
+            assert res.status_code == 200
+            assert res.headers.get("access-control-allow-origin") == origin
+            assert res.headers.get("access-control-allow-credentials") == "true"
+            csp = res.headers.get("content-security-policy", "")
+            assert "https://p-r-a-n-a-iota.vercel.app" in csp
+            assert "https://prana-ten-flame.vercel.app" in csp
+    finally:
+        get_settings.cache_clear()
+
+
 def test_security_headers_present_and_no_map_domains(main_client: TestClient) -> None:
     res = main_client.get("/health")
     assert res.headers.get("x-content-type-options") == "nosniff"

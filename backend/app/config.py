@@ -71,6 +71,12 @@ class Settings(BaseSettings):
         return value
 
 
+    @property
+    def allowed_frontend_origins(self) -> list[str]:
+        """Return explicit, trimmed frontend origins from FRONTEND_ORIGIN (comma-separated)."""
+        return [o.strip().rstrip("/") for o in self.FRONTEND_ORIGIN.split(",") if o.strip()]
+
+
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Return cached application settings."""
@@ -92,10 +98,14 @@ def get_settings() -> Settings:
             raise ValueError("JWT_SECRET must be set explicitly in production")
         if not settings.DATABASE_URL or settings.DATABASE_URL.startswith("sqlite"):
             raise ValueError("Production DATABASE_URL must use PostgreSQL")
-        frontend = urlparse(settings.FRONTEND_ORIGIN)
+        origins = settings.allowed_frontend_origins
+        if not origins:
+            raise ValueError("FRONTEND_ORIGIN must contain at least one exact HTTP(S) origin")
+        for origin in origins:
+            parsed = urlparse(origin)
+            if parsed.scheme not in ("http", "https") or parsed.hostname is None or "*" in origin:
+                raise ValueError("FRONTEND_ORIGIN must contain exact HTTP(S) origins without wildcards")
         public = urlparse(settings.PUBLIC_BASE_URL)
-        if frontend.scheme not in ("http", "https") or frontend.hostname is None or "*" in settings.FRONTEND_ORIGIN:
-            raise ValueError("FRONTEND_ORIGIN must be an exact HTTP(S) origin")
         if public.scheme not in ("http", "https") or public.hostname is None:
             raise ValueError("PUBLIC_BASE_URL must be an absolute HTTP(S) URL")
         if not settings.COOKIE_SECURE:
